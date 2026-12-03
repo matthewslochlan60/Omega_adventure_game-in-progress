@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRIMSON AETHER</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud">
+      <div class="hud-identity">
+        <span class="game-logo">CRIMSON AETHER</span>
+        <span id="player-name-badge" class="badge">Traveler</span>
+        <span id="player-lv-badge" class="badge lv-badge">Lv. 1</span>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-block hp-block">
+          <div class="stat-label">
+            <span>HP</span>
+            <span id="hp-text">14 / 14</span>
+          </div>
+          <div class="bar-track">
+            <div id="hp-bar" class="bar-fill hp-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <div class="stat-block xp-block">
+          <div class="stat-label">
+            <span>XP</span>
+            <span id="xp-text">0 / 60</span>
+          </div>
+          <div class="bar-track">
+            <div id="xp-bar" class="bar-fill xp-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="stat-pill">⚔️ STR: <strong id="stat-str">2</strong></div>
+        <div class="stat-pill">🛡️ DEF: <strong id="stat-def">2</strong></div>
+        <div class="stat-pill">🪙 Gold: <strong id="stat-gold">150</strong></div>
+        <div class="stat-pill">🤝 Party: <strong id="stat-party">None</strong></div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-save" class="btn-ghost" title="Save Current Run">💾 Save</button>
+        <button id="btn-load" class="btn-ghost" title="Load Saved Run">📂 Load</button>
+        <button id="btn-reset" class="btn-ghost" title="Restart Game">↺ Reset</button>
+      </div>
+    </header>
+
+    <!-- Main Visual Stage -->
+    <main id="scene-stage" class="scene-stage theme-void">
+      <!-- Travel Loading Overlay -->
+      <div id="travel-overlay" class="travel-overlay hidden">
+        <div class="travel-card">
+          <div id="travel-label" class="travel-label">Traveling across Crimson Aether...</div>
+          <div class="travel-track">
+            <div class="travel-road"></div>
+            <div id="travel-runner" class="travel-runner">🏃</div>
+          </div>
+          <div class="travel-sub">Charting route...</div>
+        </div>
+      </div>
+
+      <div class="scene-header">
+        <span id="scene-subtitle" class="scene-subtitle">New World Chronicle</span>
+        <h1 id="scene-title" class="scene-title">CRIMSON AETHER</h1>
+      </div>
+
+      <!-- Visual Viewport -->
+      <div class="viewport">
+        <!-- Story Mode Visual -->
+        <div id="story-visual" class="story-visual">
+          <div id="scene-art-frame" class="scene-art-frame">
+            <div id="scene-icon" class="scene-emblem">🗺️</div>
+          </div>
+
+          <div id="map-container" class="map-container hidden">
+            <img
+              id="world-map-img"
+              src="{{ url_for('static', filename='images/crimson_aether_map.jpg') }}"
+              alt="Crimson Aether World Map"
+              class="world-map-img"
+            />
+            <div id="map-hotspots" class="map-hotspots"></div>
+          </div>
+        </div>
+
+        <!-- Combat Arena Visual -->
+        <div id="combat-arena" class="combat-arena hidden">
+          <div id="player-card" class="combatant player-side">
+            <div id="player-popup" class="damage-popup"></div>
+            <div class="avatar">🧙‍♂️</div>
+            <div class="combatant-name" id="combat-player-name">Traveler</div>
+            <div class="skill-badges">
+              <span id="skill1-badge" class="skill-pill">Strike (1x)</span>
+              <span id="skill2-badge" class="skill-pill charged-ready">Aether Surge: READY</span>
+            </div>
+          </div>
+
+          <div class="vs-divider">VS</div>
+
+          <div id="enemy-card" class="combatant enemy-side">
+            <div id="enemy-popup" class="damage-popup"></div>
+            <div class="avatar" id="enemy-icon">🐉</div>
+            <div class="combatant-name" id="enemy-name">Enemy</div>
+            <div class="enemy-hp-wrap">
+              <div class="stat-label">
+                <span>Enemy HP</span>
+                <span id="enemy-hp-text">10 / 10</span>
+              </div>
+              <div class="bar-track">
+                <div id="enemy-hp-bar" class="bar-fill enemy-fill" style="width: 100%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Narrative / Combat Log Box -->
+      <section class="dialogue-box">
+        <p id="dialogue-text" class="dialogue-text">Loading world...</p>
+        <div id="combat-log" class="combat-log hidden"></div>
+
+        <!-- Name Input on Title Screen -->
+        <div id="name-input-wrap" class="name-input-wrap hidden">
+          <label for="player-name-input">Enter Traveler Name:</label>
+          <input type="text" id="player-name-input" placeholder="Traveler" maxlength="20" />
+        </div>
+
+        <!-- Party Shop Grid -->
+        <div id="party-shop" class="party-shop hidden"></div>
+
+        <!-- Action / Choice Buttons -->
+        <div id="choices-container" class="choices-container"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Crimson Aether v1.1</span>
+      <span id="status-toast" class="status-toast"></span>
+      <span id="timestamp-display"></span>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='game.js') }}"></script>
+</body>
+</html>

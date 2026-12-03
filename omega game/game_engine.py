@@ -1,0 +1,259 @@
+import copy
+import datetime
+import random
+from story_data import ENEMIES, MAP_HOTSPOTS, PARTY_MEMBERS, SCENES
+
+
+class CrimsonAetherGame:
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.player = {
+            "name": "Traveler",
+            "level": 1,
+            "xp": 0,
+            "xp_to_next": 60,
+            "hp": 14,
+            "max_hp": 14,
+            "defence": 2,
+            "strength": 2,
+            "gold": 150,
+            "skill1_name": "Strike",
+            "skdam1": 1,
+            "skill2_name": "Aether Surge",
+            "skdam2": 2,
+            "charge_ready": True,
+            "party_member": None,
+        }
+        self.scene_id = "title"
+        self.visited_on_enter = set()
+        self.combat = None
+        self.combat_log = []
+        self.timestamp = datetime.datetime.now().strftime("%d-%m-%Y %H:%M:%S")
+
+    def get_effective_strength(self):
+        bonus = 2 if self.player["party_member"] == "Vanguard" else 0
+        return self.player["strength"] + bonus
+
+    def _gain_xp(self, amount, logs):
+        self.player["xp"] += amount
+        logs.append(f"Gained {amount} XP!")
+        while self.player["xp"] >= self.player["xp_to_next"]:
+            self.player["xp"] -= self.player["xp_to_next"]
+            self.player["level"] += 1
+            self.player["xp_to_next"] = int(self.player["xp_to_next"] * 1.45)
+            self.player["max_hp"] += 4
+            self.player["hp"] = self.player["max_hp"]
+            self.player["strength"] += 1
+            if self.player["level"] % 2 == 0:
+                self.player["defence"] += 1
+            logs.append(
+                f"LEVEL UP! Reached Level {self.player['level']} (+4 Max HP, +1 STR)!"
+            )
+
+    def _apply_effects(self, effects):
+        if not effects:
+            return
+        if "max_hp" in effects:
+            self.player["max_hp"] += effects["max_hp"]
+        if effects.get("heal_full"):
+            self.player["hp"] = self.player["max_hp"]
+        if "strength" in effects:
+            self.player["strength"] += effects["strength"]
+        if "defence" in effects:
+            self.player["defence"] += effects["defence"]
+        if "skill1_name" in effects:
+            self.player["skill1_name"] = effects["skill1_name"]
+        if "skdam1" in effects:
+            self.player["skdam1"] = effects["skdam1"]
+        if "skill2_name" in effects:
+            self.player["skill2_name"] = effects["skill2_name"]
+        if "skdam2" in effects:
+            self.player["skdam2"] = effects["skdam2"]
+
+    def enter_scene(self, scene_id):
+        self.scene_id = scene_id
+        self.combat = None
+        scene = SCENES[scene_id]
+        if "on_enter" in scene and scene_id not in self.visited_on_enter:
+            self._apply_effects(scene["on_enter"])
+            self.visited_on_enter.add(scene_id)
+
+    def start_combat(self, enemy_key):
+        template = copy.deepcopy(ENEMIES[enemy_key])
+        lv = self.player["level"]
+        scale_factor = lv - 1
+
+        scaled_hp = template["base_hp"] + (scale_factor * 6)
+        scaled_str = template["base_str"] + scale_factor
+        scaled_gold = template["gold_reward"] + (scale_factor * 15)
+        scaled_xp = template["xp_reward"] + (scale_factor * 15)
+
+        self.combat = {
+            "name": f"Lv.{lv} {template['name']}",
+            "hp": scaled_hp,
+            "max_hp": scaled_hp,
+            "strength": scaled_str,
+            "gold_reward": scaled_gold,
+            "xp_reward": scaled_xp,
+            "icon": template["icon"],
+            "win_scene": template["win_scene"],
+            "lose_scene": template["lose_scene"],
+        }
+        self.player["charge_ready"] = True
+        self.combat_log = [f"{self.combat['name']} engages you!"]
+
+    def hire_party_member(self, member_name):
+        if member_name not in PARTY_MEMBERS:
+            return
+        if self.player["party_member"] == member_name:
+            return
+        cost = PARTY_MEMBERS[member_name]["cost"]
+        if self.player["gold"] >= cost:
+            self.player["gold"] -= cost
+            self.player["party_member"] = member_name
+
+    def perform_attack(self, skill_slot):
+        if not self.combat:
+            return
+
+        logs = []
+        party = self.player["party_member"]
+        eff_str = self.get_effective_strength()
+
+        hit_chance = 0.95 if party == "Scout" else 0.78
+        if random.random() <= hit_chance:
+            if skill_slot == "skill1":
+                dmg = eff_str * self.player["skdam1"]
+                skill_used = self.player["skill1_name"]
+                if not self.player["charge_ready"]:
+                    self.player["charge_ready"] = True
+                    logs.append(f"{self.player['skill2_name']} is ready again!")
+            else:
+                skill_used = self.player["skill2_name"]
+                if self.player["charge_ready"]:
+                    dmg = eff_str * self.player["skdam2"]
+                    self.player["charge_ready"] = False
+                else:
+                    dmg = max(1, eff_str)
+                    logs.append(f"{skill_used} was uncharged and dealt reduced damage!")
+
+            if party == "Scout" and random.random() <= 0.30:
+                dmg = int(dmg * 1.5) + 1
+                logs.append(f"CRITICAL HIT! {skill_used} dealt {dmg} damage!")
+            else:
+                logs.append(f"{skill_used} hit {self.combat['name']} for {dmg} damage!")
+
+            self.combat["hp"] = max(0, self.combat["hp"] - dmg)
+        else:
+            logs.append(f"Your attack missed {self.combat['name']}!")
+            if skill_slot == "skill1" and not self.player["charge_ready"]:
+                self.player["charge_ready"] = True
+
+        if party == "Arcanist" and self.combat["hp"] > 0:
+            bolt_dmg = 2 + (self.player["level"] // 2)
+            self.combat["hp"] = max(0, self.combat["hp"] - bolt_dmg)
+            logs.append(f"Arcanist fires an Aether Bolt for {bolt_dmg} bonus damage!")
+
+        if self.combat["hp"] <= 0:
+            reward = self.combat["gold_reward"]
+            xp = self.combat["xp_reward"]
+            self.player["gold"] += reward
+            self.player["hp"] = self.player["max_hp"]
+            logs.append(f"Victory! Defeated {self.combat['name']} (+{reward} Gold).")
+            self._gain_xp(xp, logs)
+            self.combat["victory"] = True
+            self.combat_log = logs
+            return
+
+        mitigated_dmg = max(1, self.combat["strength"] - (self.player["defence"] // 2))
+        self.player["hp"] = max(0, self.player["hp"] - mitigated_dmg)
+        logs.append(f"{self.combat['name']} hits you for {mitigated_dmg} damage!")
+
+        if party == "Cleric" and self.player["hp"] > 0:
+            healed = min(3 + (self.player["level"] // 2), self.player["max_hp"] - self.player["hp"])
+            if healed > 0:
+                self.player["hp"] += healed
+                logs.append(f"Cleric restores {healed} HP!")
+
+        if self.player["hp"] <= 0:
+            logs.append("You have fallen in battle!")
+            self.combat["defeat"] = True
+
+        self.combat_log = logs
+
+    def handle_action(self, payload):
+        action_type = payload.get("type")
+
+        if action_type == "reset":
+            self.reset()
+            return self.to_dict()
+
+        if action_type == "set_name":
+            name = payload.get("name", "").strip()
+            if name:
+                self.player["name"] = name
+            return self.to_dict()
+
+        if action_type == "travel_to":
+            target_scene = payload.get("scene_id")
+            if target_scene in SCENES:
+                self.enter_scene(target_scene)
+            return self.to_dict()
+
+        if action_type == "choice":
+            idx = payload.get("index", 0)
+            scene = SCENES[self.scene_id]
+            choice = scene["choices"][idx]
+            if choice.get("reset"):
+                self.reset()
+                return self.to_dict()
+            self._apply_effects(choice.get("effects"))
+            if "start_combat" in choice:
+                self.start_combat(choice["start_combat"])
+            elif "next_scene" in choice:
+                self.enter_scene(choice["next_scene"])
+
+        elif action_type == "attack":
+            self.perform_attack(payload.get("skill", "skill1"))
+
+        elif action_type == "end_combat":
+            if self.combat and self.combat.get("victory"):
+                self.enter_scene(self.combat["win_scene"])
+            elif self.combat and self.combat.get("defeat"):
+                self.enter_scene(self.combat["lose_scene"])
+
+        elif action_type == "hire_party":
+            self.hire_party_member(payload.get("member"))
+
+        return self.to_dict()
+
+    def to_dict(self):
+        scene = SCENES[self.scene_id]
+        return {
+            "player": self.player,
+            "effective_strength": self.get_effective_strength(),
+            "scene_id": self.scene_id,
+            "visited_on_enter": list(self.visited_on_enter),
+            "scene": {
+                "title": scene["title"],
+                "subtitle": scene["subtitle"],
+                "theme": scene["theme"],
+                "icon": scene["icon"],
+                "show_map": scene.get("show_map", False),
+                "interactive_map": scene.get("interactive_map", False),
+                "text": scene["text"].format(
+                    name=self.player["name"],
+                    level=self.player["level"],
+                ),
+                "requires_name": scene.get("requires_name", False),
+                "is_party_shop": scene.get("is_party_shop", False),
+                "choices": scene["choices"],
+            },
+            "map_hotspots": MAP_HOTSPOTS,
+            "combat": self.combat,
+            "combat_log": self.combat_log,
+            "party_catalog": PARTY_MEMBERS,
+            "timestamp": datetime.datetime.now().strftime("%d-%m-%Y %H:%M:%S"),
+        }
