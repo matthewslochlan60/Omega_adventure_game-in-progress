@@ -1,3 +1,42 @@
+PLAYER_CLASSES = {
+    "vanguard": {
+        "name": "Vanguard",
+        "sprite": "images/classes/vanguard.png",
+        "max_hp": 16,
+        "defence": 3,
+        "strength": 3,
+        "skill1_name": "Heavy Strike",
+        "skdam1": 1,
+        "skill2_name": "Aether Cleave",
+        "skdam2": 2,
+        "desc": "Frontline bruiser with higher HP, defence, and physical power.",
+    },
+    "arcanist": {
+        "name": "Arcanist",
+        "sprite": "images/classes/arcanist.png",
+        "max_hp": 12,
+        "defence": 1,
+        "strength": 2,
+        "skill1_name": "Spark",
+        "skdam1": 1,
+        "skill2_name": "Aether Surge",
+        "skdam2": 3,
+        "desc": "Lower vitality, but hits harder with charged Aether bursts.",
+    },
+    "ranger": {
+        "name": "Ranger",
+        "sprite": "images/classes/ranger.png",
+        "max_hp": 14,
+        "defence": 2,
+        "strength": 2,
+        "skill1_name": "Quick Shot",
+        "skdam1": 1,
+        "skill2_name": "Piercing Volley",
+        "skdam2": 2,
+        "desc": "Balanced mobility and ranged strikes across all regions.",
+    },
+}
+
 ENEMIES = {
     # Waterways
     "river_drake": {
@@ -150,9 +189,9 @@ SCENES = {
         "show_map": True,
         "interactive_map": False,
         "text": (
-            "Welcome to Crimson Aether, {name}.\n\n"
+            "Welcome to Crimson Aether, {name} ({class_name}).\n\n"
             "Every territory can be explored in any order—enemies grow stronger as your Level rises.\n"
-            "Enter your name to begin."
+            "Enter your name and choose your class to begin."
         ),
         "requires_name": True,
         "choices": [
