@@ -1,28 +1,36 @@
 import copy
 import datetime
 import random
-from story_data import ENEMIES, MAP_HOTSPOTS, PARTY_MEMBERS, SCENES
+from story_data import ENEMIES, MAP_HOTSPOTS, PARTY_MEMBERS, PLAYER_CLASSES, SCENES
 
 
 class CrimsonAetherGame:
     def __init__(self):
         self.reset()
 
+    def _default_class_key(self):
+        return "vanguard" if "vanguard" in PLAYER_CLASSES else next(iter(PLAYER_CLASSES))
+
     def reset(self):
+        class_key = self._default_class_key()
+        class_data = PLAYER_CLASSES[class_key]
         self.player = {
             "name": "Traveler",
+            "class_key": class_key,
+            "class_name": class_data["name"],
+            "sprite": class_data["sprite"],
             "level": 1,
             "xp": 0,
             "xp_to_next": 60,
-            "hp": 14,
-            "max_hp": 14,
-            "defence": 2,
-            "strength": 2,
+            "hp": class_data["max_hp"],
+            "max_hp": class_data["max_hp"],
+            "defence": class_data["defence"],
+            "strength": class_data["strength"],
             "gold": 150,
-            "skill1_name": "Strike",
-            "skdam1": 1,
-            "skill2_name": "Aether Surge",
-            "skdam2": 2,
+            "skill1_name": class_data["skill1_name"],
+            "skdam1": class_data["skdam1"],
+            "skill2_name": class_data["skill2_name"],
+            "skdam2": class_data["skdam2"],
             "charge_ready": True,
             "party_member": None,
         }
@@ -31,6 +39,25 @@ class CrimsonAetherGame:
         self.combat = None
         self.combat_log = []
         self.timestamp = datetime.datetime.now().strftime("%d-%m-%Y %H:%M:%S")
+
+    def set_class(self, class_key, heal_full=True):
+        if class_key not in PLAYER_CLASSES:
+            return
+        class_data = PLAYER_CLASSES[class_key]
+        self.player["class_key"] = class_key
+        self.player["class_name"] = class_data["name"]
+        self.player["sprite"] = class_data["sprite"]
+        self.player["max_hp"] = class_data["max_hp"]
+        self.player["defence"] = class_data["defence"]
+        self.player["strength"] = class_data["strength"]
+        self.player["skill1_name"] = class_data["skill1_name"]
+        self.player["skdam1"] = class_data["skdam1"]
+        self.player["skill2_name"] = class_data["skill2_name"]
+        self.player["skdam2"] = class_data["skdam2"]
+        if heal_full:
+            self.player["hp"] = self.player["max_hp"]
+        elif self.player["hp"] > self.player["max_hp"]:
+            self.player["hp"] = self.player["max_hp"]
 
     def get_effective_strength(self):
         bonus = 2 if self.player["party_member"] == "Vanguard" else 0
@@ -196,6 +223,12 @@ class CrimsonAetherGame:
                 self.player["name"] = name
             return self.to_dict()
 
+        if action_type == "set_class":
+            class_key = payload.get("class_key")
+            heal_full = payload.get("heal_full", True)
+            self.set_class(class_key, heal_full=heal_full)
+            return self.to_dict()
+
         if action_type == "travel_to":
             target_scene = payload.get("scene_id")
             if target_scene in SCENES:
@@ -231,9 +264,22 @@ class CrimsonAetherGame:
 
     def to_dict(self):
         scene = SCENES[self.scene_id]
+        default_key = self._default_class_key()
+        default_class = PLAYER_CLASSES[default_key]
+        class_key = self.player.get("class_key", default_key)
+        class_info = PLAYER_CLASSES.get(class_key, default_class)
+
+        player_payload = {
+            **self.player,
+            "class_key": class_key,
+            "class_name": self.player.get("class_name", class_info["name"]),
+            "sprite": self.player.get("sprite", class_info["sprite"]),
+        }
+
         return {
-            "player": self.player,
+            "player": player_payload,
             "effective_strength": self.get_effective_strength(),
+            "class_catalog": PLAYER_CLASSES,
             "scene_id": self.scene_id,
             "visited_on_enter": list(self.visited_on_enter),
             "scene": {
@@ -246,6 +292,7 @@ class CrimsonAetherGame:
                 "text": scene["text"].format(
                     name=self.player["name"],
                     level=self.player["level"],
+                    class_name=player_payload["class_name"],
                 ),
                 "requires_name": scene.get("requires_name", False),
                 "is_party_shop": scene.get("is_party_shop", False),
