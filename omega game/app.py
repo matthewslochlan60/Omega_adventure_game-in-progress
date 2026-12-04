@@ -1,5 +1,6 @@
 from flask import Flask, jsonify, render_template, request
 from game_engine import CrimsonAetherGame
+from story_data import PLAYER_CLASSES
 
 app = Flask(__name__)
 game = CrimsonAetherGame()
@@ -28,7 +29,15 @@ def load_saved_state():
     if not saved or "player" not in saved or "scene_id" not in saved:
         return jsonify({"error": "Invalid save payload"}), 400
 
-    game.player = saved["player"]
+    player = saved["player"]
+    default_key = "vanguard" if "vanguard" in PLAYER_CLASSES else next(iter(PLAYER_CLASSES))
+    class_key = player.get("class_key", default_key)
+    class_info = PLAYER_CLASSES.get(class_key, PLAYER_CLASSES[default_key])
+    player.setdefault("class_key", class_key)
+    player.setdefault("class_name", class_info["name"])
+    player.setdefault("sprite", class_info["sprite"])
+
+    game.player = player
     game.scene_id = saved["scene_id"]
     game.visited_on_enter = set(saved.get("visited_on_enter", []))
     game.combat = saved.get("combat")
