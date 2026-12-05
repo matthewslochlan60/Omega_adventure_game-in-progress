@@ -36,12 +36,14 @@ def load_saved_state():
     player.setdefault("class_key", class_key)
     player.setdefault("class_name", class_info["name"])
     player.setdefault("sprite", class_info["sprite"])
+    player.setdefault("purchased_items", [])
 
     game.player = player
     game.scene_id = saved["scene_id"]
     game.visited_on_enter = set(saved.get("visited_on_enter", []))
     game.combat = saved.get("combat")
     game.combat_log = saved.get("combat_log", [])
+    game.shop_message = None
     return jsonify(game.to_dict())
 
 
