@@ -1,7 +1,7 @@
 PLAYER_CLASSES = {
     "vanguard": {
         "name": "Vanguard",
-        "sprite": "images/classes/vanguard.png",
+        "sprite": "images/vanguard.png",
         "max_hp": 16,
         "defence": 3,
         "strength": 3,
@@ -13,7 +13,7 @@ PLAYER_CLASSES = {
     },
     "arcanist": {
         "name": "Arcanist",
-        "sprite": "images/classes/arcanist.png",
+        "sprite": "images/arcanist.png",
         "max_hp": 12,
         "defence": 1,
         "strength": 2,
@@ -25,7 +25,7 @@ PLAYER_CLASSES = {
     },
     "ranger": {
         "name": "Ranger",
-        "sprite": "images/classes/ranger.png",
+        "sprite": "images/ranger.png",
         "max_hp": 14,
         "defence": 2,
         "strength": 2,
