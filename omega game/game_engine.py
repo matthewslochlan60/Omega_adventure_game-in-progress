@@ -276,6 +276,16 @@ class CrimsonAetherGame:
             "sprite": self.player.get("sprite", class_info["sprite"]),
         }
 
+        hotspots_payload = []
+        for spot in MAP_HOTSPOTS:
+            completion_scene = spot.get("completion_scene")
+            completed = bool(completion_scene and completion_scene in self.visited_on_enter)
+            hotspots_payload.append({
+                **spot,
+                "completed": completed,
+                "display_label": f"{spot['label']} ✓" if completed else spot["label"],
+            })
+
         return {
             "player": player_payload,
             "effective_strength": self.get_effective_strength(),
@@ -298,7 +308,7 @@ class CrimsonAetherGame:
                 "is_party_shop": scene.get("is_party_shop", False),
                 "choices": scene["choices"],
             },
-            "map_hotspots": MAP_HOTSPOTS,
+            "map_hotspots": hotspots_payload,
             "combat": self.combat,
             "combat_log": self.combat_log,
             "party_catalog": PARTY_MEMBERS,
