@@ -349,23 +349,28 @@ function renderState(state) {
 
     if (scene.is_party_shop && party_catalog) {
       partyShopEl.classList.remove("hidden");
+      const counts = player.party_counts || {};
       Object.entries(party_catalog).forEach(([member, info]) => {
         const card = document.createElement("div");
         card.className = "party-card";
-        const isHired = player.party_member === member;
+        const ownedCount =
+          typeof counts[member] === "number"
+            ? counts[member]
+            : (player.party_members || []).filter((m) => m === member).length;
         const canAfford = player.gold >= info.cost;
+        const countBadge = ownedCount > 0 ? ` (Owned: x${ownedCount})` : "";
 
         card.innerHTML = `
           <div>
-            <h3>${info.icon} ${member} (${info.cost}g)</h3>
+            <h3>${info.icon} ${member}${countBadge} (${info.cost}g)</h3>
             <p>${info.desc}</p>
           </div>
         `;
 
         const hireBtn = document.createElement("button");
         hireBtn.className = "btn-choice";
-        hireBtn.textContent = isHired ? "Hired ✓" : `Hire (${info.cost}g)`;
-        hireBtn.disabled = isHired || !canAfford;
+        hireBtn.textContent = ownedCount > 0 ? `Hire Another (${info.cost}g)` : `Hire (${info.cost}g)`;
+        hireBtn.disabled = !canAfford;
         hireBtn.onclick = () => sendAction({ type: "hire_party", member });
         card.appendChild(hireBtn);
         partyShopEl.appendChild(card);
