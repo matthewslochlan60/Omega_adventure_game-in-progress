@@ -13,6 +13,7 @@
       <div class="hud-identity">
         <span class="game-logo">CRIMSON AETHER</span>
         <span id="player-name-badge" class="badge">Traveler</span>
+        <span id="player-class-badge" class="badge">Vanguard</span>
         <span id="player-lv-badge" class="badge lv-badge">Lv. 1</span>
       </div>
 
@@ -20,7 +21,7 @@
         <div class="stat-block hp-block">
           <div class="stat-label">
             <span>HP</span>
-            <span id="hp-text">14 / 14</span>
+            <span id="hp-text">16 / 16</span>
           </div>
           <div class="bar-track">
             <div id="hp-bar" class="bar-fill hp-fill" style="width: 100%;"></div>
@@ -37,8 +38,8 @@
           </div>
         </div>
 
-        <div class="stat-pill">⚔️ STR: <strong id="stat-str">2</strong></div>
-        <div class="stat-pill">🛡️ DEF: <strong id="stat-def">2</strong></div>
+        <div class="stat-pill">⚔️ STR: <strong id="stat-str">3</strong></div>
+        <div class="stat-pill">🛡️ DEF: <strong id="stat-def">3</strong></div>
         <div class="stat-pill">🪙 Gold: <strong id="stat-gold">150</strong></div>
         <div class="stat-pill">🤝 Party: <strong id="stat-party">None</strong></div>
       </div>
@@ -74,6 +75,12 @@
         <!-- Story Mode Visual -->
         <div id="story-visual" class="story-visual">
           <div id="scene-art-frame" class="scene-art-frame">
+            <img
+              id="player-sprite"
+              src="{{ url_for('static', filename='images/classes/vanguard.png') }}"
+              alt="Character Sprite"
+              class="character-sprite"
+            />
             <div id="scene-icon" class="scene-emblem">🗺️</div>
           </div>
 
@@ -92,11 +99,18 @@
         <div id="combat-arena" class="combat-arena hidden">
           <div id="player-card" class="combatant player-side">
             <div id="player-popup" class="damage-popup"></div>
-            <div class="avatar">🧙‍♂️</div>
+            <div class="avatar">
+              <img
+                id="combat-player-sprite"
+                src="{{ url_for('static', filename='images/classes/vanguard.png') }}"
+                alt="Player Combat Sprite"
+                class="character-sprite"
+              />
+            </div>
             <div class="combatant-name" id="combat-player-name">Traveler</div>
             <div class="skill-badges">
-              <span id="skill1-badge" class="skill-pill">Strike (1x)</span>
-              <span id="skill2-badge" class="skill-pill charged-ready">Aether Surge: READY</span>
+              <span id="skill1-badge" class="skill-pill">Heavy Strike (1x)</span>
+              <span id="skill2-badge" class="skill-pill charged-ready">Aether Cleave: READY</span>
             </div>
           </div>
 
@@ -124,14 +138,21 @@
         <p id="dialogue-text" class="dialogue-text">Loading world...</p>
         <div id="combat-log" class="combat-log hidden"></div>
 
-        <!-- Name Input on Title Screen -->
+        <!-- Name & Class Selection on Title Screen -->
         <div id="name-input-wrap" class="name-input-wrap hidden">
           <label for="player-name-input">Enter Traveler Name:</label>
           <input type="text" id="player-name-input" placeholder="Traveler" maxlength="20" />
+          <div id="class-selector" class="class-selector">
+            <button type="button" data-class="vanguard" onclick="selectClass('vanguard')">Vanguard</button>
+            <button type="button" data-class="arcanist" onclick="selectClass('arcanist')">Arcanist</button>
+            <button type="button" data-class="ranger" onclick="selectClass('ranger')">Ranger</button>
+          </div>
         </div>
 
-        <!-- Party Shop Grid -->
+        <!-- Party & Item Shop Grids -->
         <div id="party-shop" class="party-shop hidden"></div>
+        <div id="item-shop" class="party-shop hidden"></div>
+        <div id="shop-message" class="shop-message hidden"></div>
 
         <!-- Action / Choice Buttons -->
         <div id="choices-container" class="choices-container"></div>
@@ -145,6 +166,48 @@
     </footer>
   </div>
 
+  <script>
+    async function selectClass(classKey) {
+      const res = await fetch("/api/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "set_class", class_key: classKey, heal_full: true }),
+      });
+      if (!res.ok) return;
+      const state = await res.json();
+      syncClassAndSpriteUI(state);
+      if (typeof renderState === "function") {
+        renderState(state);
+      }
+    }
+
+    function syncClassAndSpriteUI(state) {
+      if (!state || !state.player) return;
+      const p = state.player;
+      const spritePath = p.sprite ? `/static/${p.sprite}` : "/static/images/classes/vanguard.png";
+
+      const mainSprite = document.getElementById("player-sprite");
+      if (mainSprite) {
+        mainSprite.src = spritePath;
+        mainSprite.alt = p.class_name || "Character Sprite";
+      }
+
+      const combatSprite = document.getElementById("combat-player-sprite");
+      if (combatSprite) {
+        combatSprite.src = spritePath;
+        combatSprite.alt = p.class_name || "Player Combat Sprite";
+      }
+
+      const classBadge = document.getElementById("player-class-badge");
+      if (classBadge && p.class_name) {
+        classBadge.textContent = p.class_name;
+      }
+
+      document.querySelectorAll("#class-selector button[data-class]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.class === p.class_key);
+      });
+    }
+  </script>
   <script src="{{ url_for('static', filename='game.js') }}"></script>
 </body>
 </html>
