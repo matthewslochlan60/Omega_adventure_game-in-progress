@@ -153,31 +153,61 @@ PARTY_MEMBERS = {
     "Vanguard": {
         "cost": 50,
         "icon": "⚔️",
-        "desc": "+2 Strength to all physical attacks.",
+        "desc": "+2 Strength to all physical attacks. (1 active companion at a time)",
     },
     "Arcanist": {
         "cost": 75,
         "icon": "🔮",
-        "desc": "Fires an Aether Bolt (+2 + Level flat damage) every turn.",
+        "desc": "Fires an Aether Bolt (+2 + Level flat damage) every turn. (1 active companion at a time)",
     },
     "Scout": {
         "cost": 60,
         "icon": "🏹",
-        "desc": "Boosts hit accuracy to 95% and adds critical strikes.",
+        "desc": "Boosts hit accuracy to 95% and adds critical strikes. (1 active companion at a time)",
     },
     "Cleric": {
         "cost": 80,
         "icon": "✨",
-        "desc": "Restores +3 HP at the end of every combat turn.",
+        "desc": "Restores +3 HP at the end of every combat turn. (1 active companion at a time)",
     },
 }
 
 MAP_HOTSPOTS = [
-    {"label": "🔥 Dragon Fire Peaks", "next_scene": "dragon_fire_peaks", "x": 23, "y": 14},
-    {"label": "🌿 Serpent's Grove", "next_scene": "serpents_grove", "x": 82, "y": 14},
-    {"label": "⛵ Central Waterways", "next_scene": "waterways_galleon", "x": 38, "y": 58},
-    {"label": "🌑 Shadow Fell", "next_scene": "shadow_fell", "x": 13, "y": 82},
-    {"label": "🏰 Mercy", "next_scene": "mercy_outskirts", "x": 87, "y": 82},
+    {
+        "label": "🔥 Dragon Fire Peaks",
+        "next_scene": "dragon_fire_peaks",
+        "completion_scene": "peaks_victory",
+        "x": 23,
+        "y": 14,
+    },
+    {
+        "label": "🌿 Serpent's Grove",
+        "next_scene": "serpents_grove",
+        "completion_scene": "grove_victory",
+        "x": 82,
+        "y": 14,
+    },
+    {
+        "label": "⛵ Central Waterways",
+        "next_scene": "waterways_galleon",
+        "completion_scene": "waterways_victory",
+        "x": 38,
+        "y": 58,
+    },
+    {
+        "label": "🌑 Shadow Fell",
+        "next_scene": "shadow_fell",
+        "completion_scene": "shadow_victory",
+        "x": 13,
+        "y": 82,
+    },
+    {
+        "label": "🏰 Mercy",
+        "next_scene": "mercy_outskirts",
+        "completion_scene": "mercy_victory",
+        "x": 87,
+        "y": 82,
+    },
 ]
 
 SCENES = {
@@ -207,6 +237,7 @@ SCENES = {
         "interactive_map": True,
         "text": (
             "Click any region directly on the map to travel there, or visit the Guild to recruit an ally.\n"
+            "Completed regions stay replayable for XP & Gold, while one-time region stat/skill rewards are already claimed.\n"
             "Current Threat Scaling: Level {level} (enemies scale to match your rank)."
         ),
         "choices": [
@@ -426,10 +457,13 @@ SCENES = {
     # --- GUILD & GAME OVER ---
     "ally_guild": {
         "title": "Crimson Aether Guild",
-        "subtitle": "Recruit Companion",
+        "subtitle": "Recruit Companion (1 Active at a Time)",
         "theme": "theme-town",
         "icon": "🤝",
-        "text": "Hire a companion to fight alongside you across Crimson Aether.",
+        "text": (
+            "Hire a companion to fight alongside you across Crimson Aether.\n"
+            "Note: You can only have ONE active companion at a time—hiring a new one replaces your current ally."
+        ),
         "is_party_shop": True,
         "choices": [
             {"label": "Back to World Map", "next_scene": "world_map_hub"},
