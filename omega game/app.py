@@ -33,9 +33,9 @@ def load_saved_state():
     default_key = "vanguard" if "vanguard" in PLAYER_CLASSES else next(iter(PLAYER_CLASSES))
     class_key = player.get("class_key", default_key)
     class_info = PLAYER_CLASSES.get(class_key, PLAYER_CLASSES[default_key])
-    player.setdefault("class_key", class_key)
-    player.setdefault("class_name", class_info["name"])
-    player.setdefault("sprite", class_info["sprite"])
+    player["class_key"] = class_key
+    player["class_name"] = class_info["name"]
+    player["sprite"] = class_info["sprite"]
     player.setdefault("purchased_items", [])
 
     game.player = player
