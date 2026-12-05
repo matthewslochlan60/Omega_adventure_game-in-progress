@@ -77,11 +77,12 @@
           <div id="scene-art-frame" class="scene-art-frame">
             <img
               id="player-sprite"
-              src="{{ url_for('static', filename='images/classes/vanguard.png') }}"
+              src="{{ url_for('static', filename='images/vanguard.png') }}"
               alt="Character Sprite"
               class="character-sprite"
             />
-            <div id="scene-icon" class="scene-emblem">🗺️</div>
+            <span id="player-sprite-fallback" class="sprite-fallback hidden">🛡️</span>
+            <div id="scene-icon" class="scene-emblem hidden">🗺️</div>
           </div>
 
           <div id="map-container" class="map-container hidden">
@@ -102,10 +103,11 @@
             <div class="avatar">
               <img
                 id="combat-player-sprite"
-                src="{{ url_for('static', filename='images/classes/vanguard.png') }}"
+                src="{{ url_for('static', filename='images/vanguard.png') }}"
                 alt="Player Combat Sprite"
                 class="character-sprite"
               />
+              <span id="combat-player-fallback" class="sprite-fallback hidden">🛡️</span>
             </div>
             <div class="combatant-name" id="combat-player-name">Traveler</div>
             <div class="skill-badges">
@@ -143,9 +145,9 @@
           <label for="player-name-input">Enter Traveler Name:</label>
           <input type="text" id="player-name-input" placeholder="Traveler" maxlength="20" />
           <div id="class-selector" class="class-selector">
-            <button type="button" data-class="vanguard" onclick="selectClass('vanguard')">Vanguard</button>
-            <button type="button" data-class="arcanist" onclick="selectClass('arcanist')">Arcanist</button>
-            <button type="button" data-class="ranger" onclick="selectClass('ranger')">Ranger</button>
+            <button type="button" class="btn-choice" data-class="vanguard" onclick="selectClass('vanguard')">Vanguard</button>
+            <button type="button" class="btn-choice" data-class="arcanist" onclick="selectClass('arcanist')">Arcanist</button>
+            <button type="button" class="btn-choice" data-class="ranger" onclick="selectClass('ranger')">Ranger</button>
           </div>
         </div>
 
@@ -166,48 +168,6 @@
     </footer>
   </div>
 
-  <script>
-    async function selectClass(classKey) {
-      const res = await fetch("/api/action", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "set_class", class_key: classKey, heal_full: true }),
-      });
-      if (!res.ok) return;
-      const state = await res.json();
-      syncClassAndSpriteUI(state);
-      if (typeof renderState === "function") {
-        renderState(state);
-      }
-    }
-
-    function syncClassAndSpriteUI(state) {
-      if (!state || !state.player) return;
-      const p = state.player;
-      const spritePath = p.sprite ? `/static/${p.sprite}` : "/static/images/classes/vanguard.png";
-
-      const mainSprite = document.getElementById("player-sprite");
-      if (mainSprite) {
-        mainSprite.src = spritePath;
-        mainSprite.alt = p.class_name || "Character Sprite";
-      }
-
-      const combatSprite = document.getElementById("combat-player-sprite");
-      if (combatSprite) {
-        combatSprite.src = spritePath;
-        combatSprite.alt = p.class_name || "Player Combat Sprite";
-      }
-
-      const classBadge = document.getElementById("player-class-badge");
-      if (classBadge && p.class_name) {
-        classBadge.textContent = p.class_name;
-      }
-
-      document.querySelectorAll("#class-selector button[data-class]").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.class === p.class_key);
-      });
-    }
-  </script>
   <script src="{{ url_for('static', filename='game.js') }}"></script>
 </body>
 </html>
