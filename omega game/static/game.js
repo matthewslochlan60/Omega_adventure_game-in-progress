@@ -129,6 +129,10 @@ async function sendAction(payload) {
   renderState(state);
 }
 
+async function selectClass(classKey) {
+  await sendAction({ type: "set_class", class_key: classKey, heal_full: true });
+}
+
 async function saveGame() {
   const res = await fetch("/api/state");
   const state = await res.json();
@@ -303,6 +307,7 @@ function renderState(state) {
     const sceneIconEl = document.getElementById("scene-icon");
     if (sceneIconEl) {
       sceneIconEl.textContent = scene.icon;
+      sceneIconEl.classList.add("hidden");
     }
     dialogueText.textContent = scene.text;
 
