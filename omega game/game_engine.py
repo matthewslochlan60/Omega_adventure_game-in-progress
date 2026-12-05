@@ -11,6 +11,25 @@ class CrimsonAetherGame:
     def _default_class_key(self):
         return "vanguard" if "vanguard" in PLAYER_CLASSES else next(iter(PLAYER_CLASSES))
 
+    def _sync_party_summary(self):
+        members = self.player.setdefault("party_members", [])
+        if not members:
+            self.player["party_member"] = None
+            return
+        counts = {}
+        order = []
+        for m in members:
+            if m not in counts:
+                counts[m] = 0
+                order.append(m)
+            counts[m] += 1
+        self.player["party_member"] = ", ".join(
+            f"{name} x{counts[name]}" if counts[name] > 1 else name for name in order
+        )
+
+    def _party_count(self, member_name):
+        return sum(1 for m in self.player.get("party_members", []) if m == member_name)
+
     def reset(self):
         class_key = self._default_class_key()
         class_data = PLAYER_CLASSES[class_key]
@@ -32,6 +51,7 @@ class CrimsonAetherGame:
             "skill2_name": class_data["skill2_name"],
             "skdam2": class_data["skdam2"],
             "charge_ready": True,
+            "party_members": [],
             "party_member": None,
             "purchased_items": [],
         }
@@ -86,7 +106,8 @@ class CrimsonAetherGame:
         self.shop_message = f"Purchased {item['name']} for {cost} Gold!"
 
     def get_effective_strength(self):
-        bonus = 2 if self.player["party_member"] == "Vanguard" else 0
+        vanguard_count = self._party_count("Vanguard")
+        bonus = 2 * vanguard_count
         return self.player["strength"] + bonus
 
     def _gain_xp(self, amount, logs):
@@ -163,22 +184,23 @@ class CrimsonAetherGame:
     def hire_party_member(self, member_name):
         if member_name not in PARTY_MEMBERS:
             return
-        if self.player["party_member"] == member_name:
-            return
         cost = PARTY_MEMBERS[member_name]["cost"]
         if self.player["gold"] >= cost:
             self.player["gold"] -= cost
-            self.player["party_member"] = member_name
+            self.player.setdefault("party_members", []).append(member_name)
+            self._sync_party_summary()
 
     def perform_attack(self, skill_slot):
         if not self.combat:
             return
 
         logs = []
-        party = self.player["party_member"]
         eff_str = self.get_effective_strength()
+        scout_count = self._party_count("Scout")
+        arcanist_count = self._party_count("Arcanist")
+        cleric_count = self._party_count("Cleric")
 
-        hit_chance = 0.95 if party == "Scout" else 0.78
+        hit_chance = min(0.99, 0.78 + (0.17 * scout_count)) if scout_count > 0 else 0.78
         if random.random() <= hit_chance:
             if skill_slot == "skill1":
                 dmg = eff_str * self.player["skdam1"]
@@ -195,9 +217,12 @@ class CrimsonAetherGame:
                     dmg = max(1, eff_str)
                     logs.append(f"{skill_used} was uncharged and dealt reduced damage!")
 
-            if party == "Scout" and random.random() <= 0.30:
-                dmg = int(dmg * 1.5) + 1
-                logs.append(f"CRITICAL HIT! {skill_used} dealt {dmg} damage!")
+            crit_rolls = scout_count
+            for _ in range(crit_rolls):
+                if random.random() <= 0.30:
+                    dmg = int(dmg * 1.5) + 1
+                    logs.append(f"CRITICAL HIT! {skill_used} dealt {dmg} damage!")
+                    break
             else:
                 logs.append(f"{skill_used} hit {self.combat['name']} for {dmg} damage!")
 
@@ -207,10 +232,12 @@ class CrimsonAetherGame:
             if skill_slot == "skill1" and not self.player["charge_ready"]:
                 self.player["charge_ready"] = True
 
-        if party == "Arcanist" and self.combat["hp"] > 0:
-            bolt_dmg = 2 + (self.player["level"] // 2)
-            self.combat["hp"] = max(0, self.combat["hp"] - bolt_dmg)
-            logs.append(f"Arcanist fires an Aether Bolt for {bolt_dmg} bonus damage!")
+        if arcanist_count > 0 and self.combat["hp"] > 0:
+            single_bolt = 2 + (self.player["level"] // 2)
+            total_bolt = single_bolt * arcanist_count
+            self.combat["hp"] = max(0, self.combat["hp"] - total_bolt)
+            label = f"Arcanists (x{arcanist_count})" if arcanist_count > 1 else "Arcanist"
+            logs.append(f"{label} fire an Aether Bolt for {total_bolt} bonus damage!")
 
         if self.combat["hp"] <= 0:
             reward = self.combat["gold_reward"]
@@ -227,11 +254,13 @@ class CrimsonAetherGame:
         self.player["hp"] = max(0, self.player["hp"] - mitigated_dmg)
         logs.append(f"{self.combat['name']} hits you for {mitigated_dmg} damage!")
 
-        if party == "Cleric" and self.player["hp"] > 0:
-            healed = min(3 + (self.player["level"] // 2), self.player["max_hp"] - self.player["hp"])
-            if healed > 0:
-                self.player["hp"] += healed
-                logs.append(f"Cleric restores {healed} HP!")
+        if cleric_count > 0 and self.player["hp"] > 0:
+            single_heal = 3 + (self.player["level"] // 2)
+            total_heal = min(single_heal * cleric_count, self.player["max_hp"] - self.player["hp"])
+            if total_heal > 0:
+                self.player["hp"] += total_heal
+                label = f"Clerics (x{cleric_count})" if cleric_count > 1 else "Cleric"
+                logs.append(f"{label} restores {total_heal} HP!")
 
         if self.player["hp"] <= 0:
             logs.append("You have fallen in battle!")
@@ -296,6 +325,7 @@ class CrimsonAetherGame:
         return self.to_dict()
 
     def to_dict(self):
+        self._sync_party_summary()
         scene = SCENES[self.scene_id]
         default_key = self._default_class_key()
         default_class = PLAYER_CLASSES[default_key]
@@ -306,11 +336,18 @@ class CrimsonAetherGame:
         if self.scene_id.endswith("_victory"):
             visited.add(self.scene_id)
 
+        party_list = list(self.player.get("party_members", []))
+        party_counts = {}
+        for name in PARTY_MEMBERS:
+            party_counts[name] = sum(1 for m in party_list if m == name)
+
         player_payload = {
             **self.player,
             "class_key": class_key,
             "class_name": self.player.get("class_name", class_info["name"]),
             "sprite": self.player.get("sprite", class_info["sprite"]),
+            "party_members": party_list,
+            "party_counts": party_counts,
             "purchased_items": list(purchased),
         }
 
