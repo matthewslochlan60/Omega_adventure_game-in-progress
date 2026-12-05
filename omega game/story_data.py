@@ -147,6 +147,28 @@ ENEMIES = {
         "win_scene": "mercy_victory",
         "lose_scene": "game_over",
     },
+
+    # Sunken Spire (New Area)
+    "tide_construct": {
+        "name": "Aether Sentinel",
+        "base_hp": 14,
+        "base_str": 3,
+        "xp_reward": 55,
+        "gold_reward": 45,
+        "icon": "🗿",
+        "win_scene": "spire_core",
+        "lose_scene": "game_over",
+    },
+    "spire_archon": {
+        "name": "Vaelis, Spire Archon",
+        "base_hp": 24,
+        "base_str": 4,
+        "xp_reward": 110,
+        "gold_reward": 100,
+        "icon": "💠",
+        "win_scene": "spire_victory",
+        "lose_scene": "game_over",
+    },
 }
 
 PARTY_MEMBERS = {
@@ -208,6 +230,19 @@ MAP_HOTSPOTS = [
         "x": 87,
         "y": 82,
     },
+    {
+        "label": "💠 Sunken Spire",
+        "next_scene": "sunken_spire_gate",
+        "completion_scene": "spire_victory",
+        "x": 55,
+        "y": 32,
+    },
+    {
+        "label": "🏘️ Cinderbrook Town",
+        "next_scene": "cinderbrook_town",
+        "x": 62,
+        "y": 72,
+    },
 ]
 
 SCENES = {
@@ -230,19 +265,116 @@ SCENES = {
     },
     "world_map_hub": {
         "title": "Map of Crimson Aether",
-        "subtitle": "Click a Region Pin on the Map",
+        "subtitle": "Click a Region Pin or Town on the Map",
         "theme": "theme-tempestari",
         "icon": "🧭",
         "show_map": True,
         "interactive_map": True,
         "text": (
-            "Click any region directly on the map to travel there, or visit the Guild to recruit an ally.\n"
+            "Click any region or town directly on the map to travel there, or visit the Guild to recruit an ally.\n"
             "Completed regions stay replayable for XP & Gold, while one-time region stat/skill rewards are already claimed.\n"
             "Current Threat Scaling: Level {level} (enemies scale to match your rank)."
         ),
         "choices": [
+            {"label": "🏘️ Visit Cinderbrook Town", "next_scene": "cinderbrook_town", "travel": True},
             {"label": "🤝 Guild & Companions", "next_scene": "ally_guild"},
             {"label": "⛺ Rest at Camp (Full Heal)", "next_scene": "world_map_hub", "effects": {"heal_full": True}},
+        ],
+    },
+
+    # --- TOWN & SHOP ---
+    "cinderbrook_town": {
+        "title": "Cinderbrook Market Town",
+        "subtitle": "Outpost & Merchant Quarter",
+        "theme": "theme-town",
+        "icon": "🏘️",
+        "text": (
+            "Lanterns flicker above Cinderbrook's cobbled square. Merchants hawk remedies, tempered blades, and aether charms.\n"
+            "You currently have {gold} Gold."
+        ),
+        "is_item_shop": True,
+        "shop_items": [
+            {
+                "id": "aether_draught",
+                "name": "Aether Draught",
+                "cost": 25,
+                "icon": "🧪",
+                "repeatable": True,
+                "desc": "Restores your HP to full immediately.",
+                "effects": {"heal_full": True},
+            },
+            {
+                "id": "iron_whetstone",
+                "name": "Runed Whetstone",
+                "cost": 65,
+                "icon": "🗡️",
+                "repeatable": False,
+                "desc": "Permanently grants +1 Strength.",
+                "effects": {"strength": 1},
+            },
+            {
+                "id": "ward_buckler",
+                "name": "Aether Ward Buckler",
+                "cost": 65,
+                "icon": "🛡️",
+                "repeatable": False,
+                "desc": "Permanently grants +1 Defence.",
+                "effects": {"defence": 1},
+            },
+            {
+                "id": "vitality_charm",
+                "name": "Heartstone Charm",
+                "cost": 80,
+                "icon": "💎",
+                "repeatable": False,
+                "desc": "Permanently grants +5 Max HP and heals to full.",
+                "effects": {"max_hp": 5, "heal_full": True},
+            },
+        ],
+        "choices": [
+            {"label": "🤝 Guild & Companions", "next_scene": "ally_guild"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+
+    # --- SUNKEN SPIRE STORYLINE (NEW AREA) ---
+    "sunken_spire_gate": {
+        "title": "Threshold of the Sunken Spire",
+        "subtitle": "Flooded Ruins — Act I",
+        "theme": "theme-tempestari",
+        "icon": "💠",
+        "text": (
+            "Half-submerged obelisks rise from a still mirror-lake. A dormant Aether Sentinel powers on as you step onto the causeway."
+        ),
+        "choices": [
+            {"label": "Engage the Aether Sentinel", "start_combat": "tide_construct"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "spire_core": {
+        "title": "The Resonant Sanctum",
+        "subtitle": "Sunken Spire — Act II",
+        "theme": "theme-tempestari",
+        "icon": "🔮",
+        "text": (
+            "Inside the upper chamber, floating runes orbit a crystal pillar. Vaelis, the Spire Archon, manifests to guard the archive."
+        ),
+        "choices": [
+            {"label": "Challenge Vaelis, Spire Archon", "start_combat": "spire_archon"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "spire_victory": {
+        "title": "Master of the Sunken Spire",
+        "subtitle": "Sunken Spire Complete",
+        "theme": "theme-tempestari",
+        "icon": "✨",
+        "on_enter": {"max_hp": 5, "strength": 1, "heal_full": True},
+        "text": (
+            "The crystal archive hums in harmony. You claim aether-attuned plating (+5 Max HP, +1 STR) and recover full HP."
+        ),
+        "choices": [
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
         ],
     },
 
