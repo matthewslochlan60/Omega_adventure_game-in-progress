@@ -33,11 +33,13 @@ class CrimsonAetherGame:
             "skdam2": class_data["skdam2"],
             "charge_ready": True,
             "party_member": None,
+            "purchased_items": [],
         }
         self.scene_id = "title"
         self.visited_on_enter = set()
         self.combat = None
         self.combat_log = []
+        self.shop_message = None
         self.timestamp = datetime.datetime.now().strftime("%d-%m-%Y %H:%M:%S")
 
     def set_class(self, class_key, heal_full=True):
@@ -58,6 +60,30 @@ class CrimsonAetherGame:
             self.player["hp"] = self.player["max_hp"]
         elif self.player["hp"] > self.player["max_hp"]:
             self.player["hp"] = self.player["max_hp"]
+
+    def buy_item(self, item_id):
+        scene = SCENES.get(self.scene_id, {})
+        shop_items = scene.get("shop_items", [])
+        item = next((entry for entry in shop_items if entry["id"] == item_id), None)
+        if not item:
+            self.shop_message = "Item unavailable here."
+            return
+
+        purchased = self.player.setdefault("purchased_items", [])
+        if not item.get("repeatable", True) and item_id in purchased:
+            self.shop_message = f"You already bought {item['name']}."
+            return
+
+        cost = item["cost"]
+        if self.player["gold"] < cost:
+            self.shop_message = f"Not enough Gold for {item['name']} (costs {cost} Gold)."
+            return
+
+        self.player["gold"] -= cost
+        self._apply_effects(item.get("effects"))
+        if not item.get("repeatable", True):
+            purchased.append(item_id)
+        self.shop_message = f"Purchased {item['name']} for {cost} Gold!"
 
     def get_effective_strength(self):
         bonus = 2 if self.player["party_member"] == "Vanguard" else 0
@@ -102,7 +128,10 @@ class CrimsonAetherGame:
     def enter_scene(self, scene_id):
         self.scene_id = scene_id
         self.combat = None
+        self.shop_message = None
         scene = SCENES[scene_id]
+        if scene_id.endswith("_victory"):
+            self.visited_on_enter.add(scene_id)
         if "on_enter" in scene and scene_id not in self.visited_on_enter:
             self._apply_effects(scene["on_enter"])
             self.visited_on_enter.add(scene_id)
@@ -229,6 +258,10 @@ class CrimsonAetherGame:
             self.set_class(class_key, heal_full=heal_full)
             return self.to_dict()
 
+        if action_type == "buy_item":
+            self.buy_item(payload.get("item_id"))
+            return self.to_dict()
+
         if action_type == "travel_to":
             target_scene = payload.get("scene_id")
             if target_scene in SCENES:
@@ -268,22 +301,37 @@ class CrimsonAetherGame:
         default_class = PLAYER_CLASSES[default_key]
         class_key = self.player.get("class_key", default_key)
         class_info = PLAYER_CLASSES.get(class_key, default_class)
+        purchased = set(self.player.get("purchased_items", []))
+        visited = set(self.visited_on_enter)
+        if self.scene_id.endswith("_victory"):
+            visited.add(self.scene_id)
 
         player_payload = {
             **self.player,
             "class_key": class_key,
             "class_name": self.player.get("class_name", class_info["name"]),
             "sprite": self.player.get("sprite", class_info["sprite"]),
+            "purchased_items": list(purchased),
         }
 
         hotspots_payload = []
         for spot in MAP_HOTSPOTS:
             completion_scene = spot.get("completion_scene")
-            completed = bool(completion_scene and completion_scene in self.visited_on_enter)
+            completed = bool(completion_scene and completion_scene in visited)
             hotspots_payload.append({
                 **spot,
                 "completed": completed,
                 "display_label": f"{spot['label']} ✓" if completed else spot["label"],
+            })
+
+        shop_items_payload = []
+        for item in scene.get("shop_items", []):
+            is_one_time = not item.get("repeatable", True)
+            already_owned = is_one_time and item["id"] in purchased
+            shop_items_payload.append({
+                **item,
+                "already_owned": already_owned,
+                "can_afford": self.player["gold"] >= item["cost"] and not already_owned,
             })
 
         return {
@@ -291,7 +339,7 @@ class CrimsonAetherGame:
             "effective_strength": self.get_effective_strength(),
             "class_catalog": PLAYER_CLASSES,
             "scene_id": self.scene_id,
-            "visited_on_enter": list(self.visited_on_enter),
+            "visited_on_enter": list(visited),
             "scene": {
                 "title": scene["title"],
                 "subtitle": scene["subtitle"],
@@ -303,9 +351,13 @@ class CrimsonAetherGame:
                     name=self.player["name"],
                     level=self.player["level"],
                     class_name=player_payload["class_name"],
+                    gold=self.player["gold"],
                 ),
                 "requires_name": scene.get("requires_name", False),
                 "is_party_shop": scene.get("is_party_shop", False),
+                "is_item_shop": scene.get("is_item_shop", False),
+                "shop_items": shop_items_payload,
+                "shop_message": self.shop_message,
                 "choices": scene["choices"],
             },
             "map_hotspots": hotspots_payload,
