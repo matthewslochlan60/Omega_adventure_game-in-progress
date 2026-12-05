@@ -1,4 +1,10 @@
 const SAVE_KEY = "crimson_aether_save_v2";
+const CLASS_FALLBACK_ICONS = {
+  vanguard: "🛡️",
+  arcanist: "🔮",
+  ranger: "🏹",
+};
+
 let lastLoggedTurnSignature = "";
 let isTraveling = false;
 
@@ -85,6 +91,34 @@ function animateCombatLogs(combatLog) {
   }
 }
 
+function syncCharacterSprite(imgId, fallbackId, player) {
+  const img = document.getElementById(imgId);
+  if (!img) return;
+  const classKey = (player && player.class_key) || "vanguard";
+  const spriteRel = (player && player.sprite) || `images/${classKey}.png`;
+
+  let fallbackEl = fallbackId ? document.getElementById(fallbackId) : null;
+  if (!fallbackEl && img.parentElement) {
+    fallbackEl = img.parentElement.querySelector(".sprite-fallback");
+  }
+
+  img.classList.remove("hidden");
+  if (fallbackEl) {
+    fallbackEl.classList.add("hidden");
+    fallbackEl.textContent = CLASS_FALLBACK_ICONS[classKey] || "🧙‍♂️";
+  }
+
+  img.onerror = () => {
+    img.classList.add("hidden");
+    if (fallbackEl) {
+      fallbackEl.textContent = CLASS_FALLBACK_ICONS[classKey] || "🧙‍♂️";
+      fallbackEl.classList.remove("hidden");
+    }
+  };
+  img.src = `/static/${spriteRel}`;
+  img.alt = (player && player.class_name) || "Character";
+}
+
 async function sendAction(payload) {
   const res = await fetch("/api/action", {
     method: "POST",
@@ -143,6 +177,7 @@ function renderState(state) {
     effective_strength,
     scene,
     map_hotspots,
+    visited_on_enter = [],
     combat,
     combat_log,
     party_catalog,
@@ -151,6 +186,10 @@ function renderState(state) {
 
   // Update HUD
   document.getElementById("player-name-badge").textContent = player.name;
+  const classBadge = document.getElementById("player-class-badge");
+  if (classBadge && player.class_name) {
+    classBadge.textContent = player.class_name;
+  }
   document.getElementById("player-lv-badge").textContent = `Lv. ${player.level}`;
 
   document.getElementById("hp-text").textContent = `${player.hp} / ${player.max_hp}`;
@@ -167,6 +206,10 @@ function renderState(state) {
   document.getElementById("stat-party").textContent = player.party_member || "None";
   document.getElementById("timestamp-display").textContent = timestamp;
 
+  document.querySelectorAll("#class-selector button[data-class]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.class === player.class_key);
+  });
+
   // Update Stage
   const stage = document.getElementById("scene-stage");
   stage.className = `scene-stage ${scene.theme}`;
@@ -182,6 +225,8 @@ function renderState(state) {
   const combatLogEl = document.getElementById("combat-log");
   const nameInputWrap = document.getElementById("name-input-wrap");
   const partyShopEl = document.getElementById("party-shop");
+  const itemShopEl = document.getElementById("item-shop");
+  const shopMsgEl = document.getElementById("shop-message");
   const choicesEl = document.getElementById("choices-container");
 
   choicesEl.innerHTML = "";
@@ -189,6 +234,14 @@ function renderState(state) {
   mapHotspotsEl.innerHTML = "";
   partyShopEl.classList.add("hidden");
   nameInputWrap.classList.add("hidden");
+  if (itemShopEl) {
+    itemShopEl.innerHTML = "";
+    itemShopEl.classList.add("hidden");
+  }
+  if (shopMsgEl) {
+    shopMsgEl.textContent = "";
+    shopMsgEl.classList.add("hidden");
+  }
 
   if (combat) {
     storyVisual.classList.add("hidden");
@@ -196,6 +249,7 @@ function renderState(state) {
     dialogueText.classList.add("hidden");
     combatLogEl.classList.remove("hidden");
 
+    syncCharacterSprite("combat-player-sprite", "combat-player-fallback", player);
     document.getElementById("combat-player-name").textContent = `${player.name} (Lv.${player.level})`;
     document.getElementById("enemy-icon").textContent = combat.icon;
     document.getElementById("enemy-name").textContent = combat.name;
@@ -245,7 +299,11 @@ function renderState(state) {
     dialogueText.classList.remove("hidden");
     combatLogEl.classList.add("hidden");
 
-    document.getElementById("scene-icon").textContent = scene.icon;
+    syncCharacterSprite("player-sprite", "player-sprite-fallback", player);
+    const sceneIconEl = document.getElementById("scene-icon");
+    if (sceneIconEl) {
+      sceneIconEl.textContent = scene.icon;
+    }
     dialogueText.textContent = scene.text;
 
     if (scene.show_map) {
@@ -254,11 +312,18 @@ function renderState(state) {
 
       if (scene.interactive_map && Array.isArray(map_hotspots)) {
         map_hotspots.forEach((spot) => {
+          const isCompleted = Boolean(
+            spot.completed ||
+              (spot.completion_scene && visited_on_enter.includes(spot.completion_scene))
+          );
+          const pinLabel =
+            spot.display_label || (isCompleted ? `${spot.label} ✓` : spot.label);
+
           const pin = document.createElement("button");
-          pin.className = "map-pin";
+          pin.className = isCompleted ? "map-pin completed" : "map-pin";
           pin.style.left = `${spot.x}%`;
           pin.style.top = `${spot.y}%`;
-          pin.textContent = spot.label;
+          pin.textContent = pinLabel;
           pin.onclick = () => {
             const cleanName = spot.label.replace(/^[^\w]+/, "");
             playTravelTransition(cleanName, () =>
@@ -277,7 +342,7 @@ function renderState(state) {
       nameInputWrap.classList.remove("hidden");
     }
 
-    if (scene.is_party_shop) {
+    if (scene.is_party_shop && party_catalog) {
       partyShopEl.classList.remove("hidden");
       Object.entries(party_catalog).forEach(([member, info]) => {
         const card = document.createElement("div");
@@ -300,6 +365,40 @@ function renderState(state) {
         card.appendChild(hireBtn);
         partyShopEl.appendChild(card);
       });
+    }
+
+    if (scene.is_item_shop && itemShopEl) {
+      itemShopEl.classList.remove("hidden");
+      const shopItems = Array.isArray(scene.shop_items) ? scene.shop_items : [];
+      shopItems.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "party-card";
+
+        const isOneTime = item.repeatable === false;
+        const purchasedList = Array.isArray(player.purchased_items) ? player.purchased_items : [];
+        const alreadyOwned = Boolean(item.already_owned || (isOneTime && purchasedList.includes(item.id)));
+        const canAfford = typeof item.can_afford === "boolean" ? item.can_afford : player.gold >= item.cost;
+
+        card.innerHTML = `
+          <div>
+            <h3>${item.icon || "🛍️"} ${item.name} (${item.cost}g)</h3>
+            <p>${item.desc}</p>
+          </div>
+        `;
+
+        const buyBtn = document.createElement("button");
+        buyBtn.className = "btn-choice";
+        buyBtn.textContent = alreadyOwned ? "Purchased ✓" : `Buy (${item.cost}g)`;
+        buyBtn.disabled = alreadyOwned || !canAfford;
+        buyBtn.onclick = () => sendAction({ type: "buy_item", item_id: item.id });
+        card.appendChild(buyBtn);
+        itemShopEl.appendChild(card);
+      });
+    }
+
+    if (shopMsgEl && scene.shop_message) {
+      shopMsgEl.textContent = scene.shop_message;
+      shopMsgEl.classList.remove("hidden");
     }
 
     scene.choices.forEach((choice, idx) => {
