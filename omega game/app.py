@@ -38,7 +38,12 @@ def load_saved_state():
     player["sprite"] = class_info["sprite"]
     player.setdefault("purchased_items", [])
 
+    if "party_members" not in player or not isinstance(player["party_members"], list):
+        legacy_member = player.get("party_member")
+        player["party_members"] = [legacy_member] if legacy_member and legacy_member != "None" else []
+
     game.player = player
+    game._sync_party_summary()
     game.scene_id = saved["scene_id"]
     game.visited_on_enter = set(saved.get("visited_on_enter", []))
     game.combat = saved.get("combat")
