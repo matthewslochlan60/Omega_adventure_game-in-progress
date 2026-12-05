@@ -175,22 +175,22 @@ PARTY_MEMBERS = {
     "Vanguard": {
         "cost": 50,
         "icon": "⚔️",
-        "desc": "+2 Strength to all physical attacks. (1 active companion at a time)",
+        "desc": "+2 Strength per Vanguard stacked to all physical attacks.",
     },
     "Arcanist": {
         "cost": 75,
         "icon": "🔮",
-        "desc": "Fires an Aether Bolt (+2 + Level flat damage) every turn. (1 active companion at a time)",
+        "desc": "Each Arcanist fires an Aether Bolt (+2 + Level flat damage) every turn.",
     },
     "Scout": {
         "cost": 60,
         "icon": "🏹",
-        "desc": "Boosts hit accuracy to 95% and adds critical strikes. (1 active companion at a time)",
+        "desc": "Boosts hit accuracy and adds critical strike rolls per Scout.",
     },
     "Cleric": {
         "cost": 80,
         "icon": "✨",
-        "desc": "Restores +3 HP at the end of every combat turn. (1 active companion at a time)",
+        "desc": "Each Cleric restores +3 HP at the end of every combat turn.",
     },
 }
 
@@ -271,7 +271,7 @@ SCENES = {
         "show_map": True,
         "interactive_map": True,
         "text": (
-            "Click any region or town directly on the map to travel there, or visit the Guild to recruit an ally.\n"
+            "Click any region or town directly on the map to travel there, or visit the Guild to recruit companions.\n"
             "Completed regions stay replayable for XP & Gold, while one-time region stat/skill rewards are already claimed.\n"
             "Current Threat Scaling: Level {level} (enemies scale to match your rank)."
         ),
@@ -589,12 +589,12 @@ SCENES = {
     # --- GUILD & GAME OVER ---
     "ally_guild": {
         "title": "Crimson Aether Guild",
-        "subtitle": "Recruit Companion (1 Active at a Time)",
+        "subtitle": "Recruit & Stack Companions",
         "theme": "theme-town",
         "icon": "🤝",
         "text": (
-            "Hire a companion to fight alongside you across Crimson Aether.\n"
-            "Note: You can only have ONE active companion at a time—hiring a new one replaces your current ally."
+            "Hire companions to fight alongside you across Crimson Aether.\n"
+            "Companions stack—hiring multiple copies of the same ally compounds their effects!"
         ),
         "is_party_shop": True,
         "choices": [
