@@ -647,7 +647,6 @@ body {
   font-weight: 600;
 }
 
-.hidden { ?
-  
+.hidden {
   display: none !important;
 }
