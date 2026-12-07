@@ -148,7 +148,7 @@ ENEMIES = {
         "lose_scene": "game_over",
     },
 
-    # Sunken Spire (New Area)
+    # Sunken Spire
     "tide_construct": {
         "name": "Aether Sentinel",
         "base_hp": 14,
@@ -254,13 +254,42 @@ SCENES = {
         "show_map": True,
         "interactive_map": False,
         "text": (
-            "Welcome to Crimson Aether, {name} ({class_name}).\n\n"
-            "Every territory can be explored in any order—enemies grow stronger as your Level rises.\n"
-            "Enter your name and choose your class to begin."
+            "Chronicle Keeper: \"The Crimson Aether fractures whenever old seals weaken, {name}. As a {class_name}, your choices decide which ruins stay standing.\"\n\n"
+            "Enter your name, pick your class, and step into the realm."
         ),
         "requires_name": True,
         "choices": [
+            {"label": "Step Into Crimson Aether", "next_scene": "prologue_arrival"},
             {"label": "Open World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "prologue_arrival": {
+        "title": "The Shattered Causeway",
+        "subtitle": "Prologue — Voices in the Mist",
+        "theme": "theme-void",
+        "icon": "🕯️",
+        "text": (
+            "An old lantern-bearer named Rowan leans against a cracked milestone overlooking the valley.\n\n"
+            "Rowan: \"Most travelers rush straight into the wilds and learn the hard way. Cinderbrook Town sits southeast for supplies, the Guild recruits allies, and each region holds its own guardian.\""
+        ),
+        "choices": [
+            {"label": "Ask Rowan about the Crimson Rifts", "next_scene": "prologue_rifts_talk"},
+            {"label": "Head to Cinderbrook Town First", "next_scene": "cinderbrook_town", "travel": True},
+            {"label": "Open World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "prologue_rifts_talk": {
+        "title": "Rowan's Warning",
+        "subtitle": "Prologue — Lore & Counsel",
+        "theme": "theme-void",
+        "icon": "📜",
+        "text": (
+            "Rowan lowers his lantern toward the distant peaks and sunken towers.\n\n"
+            "Rowan: \"Dragon Fire Peaks, Serpent's Grove, the Waterways, Shadow Fell, Mercy, and the Sunken Spire—none of them forgive carelessness. Speak with the locals before drawing steel; you'll see what's really going on.\""
+        ),
+        "choices": [
+            {"label": "Open World Map", "next_scene": "world_map_hub", "travel": True},
+            {"label": "Visit Cinderbrook Town", "next_scene": "cinderbrook_town", "travel": True},
         ],
     },
     "world_map_hub": {
@@ -271,8 +300,7 @@ SCENES = {
         "show_map": True,
         "interactive_map": True,
         "text": (
-            "Click any region or town directly on the map to travel there, or visit the Guild to recruit companions.\n"
-            "Completed regions stay replayable for XP & Gold, while one-time region stat/skill rewards are already claimed.\n"
+            "Navigator's Note: \"Pick any marked region or town on the map to travel there.\"\n"
             "Current Threat Scaling: Level {level} (enemies scale to match your rank)."
         ),
         "choices": [
@@ -332,19 +360,50 @@ SCENES = {
             },
         ],
         "choices": [
+            {"label": "💬 Talk to Innkeeper Mara", "next_scene": "cinderbrook_innkeeper_talk"},
             {"label": "🤝 Guild & Companions", "next_scene": "ally_guild"},
             {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
         ],
     },
+    "cinderbrook_innkeeper_talk": {
+        "title": "The Hearth & Lantern Inn",
+        "subtitle": "Cinderbrook Town — Rumors by the Fire",
+        "theme": "theme-town",
+        "icon": "🍺",
+        "text": (
+            "Mara wipes down a wooden counter as rain taps the shutters.\n\n"
+            "Mara: \"Sailors from the Waterways swear a Leviathan took the whirlpool, while scholars whisper the Sunken Spire's archon woke when the tide dropped. If you're heading into the catacombs under Mercy, bring plenty of nerve.\""
+        ),
+        "choices": [
+            {"label": "Back to Market Square", "next_scene": "cinderbrook_town"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
 
-    # --- SUNKEN SPIRE STORYLINE (NEW AREA) ---
+    # --- SUNKEN SPIRE STORYLINE ---
     "sunken_spire_gate": {
         "title": "Threshold of the Sunken Spire",
         "subtitle": "Flooded Ruins — Act I",
         "theme": "theme-tempestari",
         "icon": "💠",
         "text": (
-            "Half-submerged obelisks rise from a still mirror-lake. A dormant Aether Sentinel powers on as you step onto the causeway."
+            "Half-submerged obelisks rise from a still mirror-lake. A stone archivist's inscription glows faintly near the bridge.\n\n"
+            "Inscription: \"Only those who strike true through shifting currents reach the Resonant Sanctum.\" Ahead, an Aether Sentinel locks onto your footsteps."
+        ),
+        "choices": [
+            {"label": "Inspect the Ruined Obelisks", "next_scene": "spire_lore_talk"},
+            {"label": "Engage the Aether Sentinel", "start_combat": "tide_construct"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "spire_lore_talk": {
+        "title": "Carvings of the Tide-Scribes",
+        "subtitle": "Sunken Spire — Forgotten Archive",
+        "theme": "theme-tempestari",
+        "icon": "📖",
+        "text": (
+            "Faded glyphs trace how the Spire once channeled aether from the sea floor before a surge pulled the upper tiers under.\n\n"
+            "The Aether Sentinel hums louder, raising its stone shield as you step back toward the causeway."
         ),
         "choices": [
             {"label": "Engage the Aether Sentinel", "start_combat": "tide_construct"},
@@ -357,10 +416,26 @@ SCENES = {
         "theme": "theme-tempestari",
         "icon": "🔮",
         "text": (
-            "Inside the upper chamber, floating runes orbit a crystal pillar. Vaelis, the Spire Archon, manifests to guard the archive."
+            "Inside the upper chamber, floating runes orbit a crystal pillar. Vaelis, the Spire Archon, steps into the light.\n\n"
+            "Vaelis: \"This archive was sealed to keep the Aether from boiling over. Prove you can command that power without breaking.\""
         ),
         "choices": [
+            {"label": "Parley with Vaelis", "next_scene": "spire_vaelis_talk"},
             {"label": "Challenge Vaelis, Spire Archon", "start_combat": "spire_archon"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "spire_vaelis_talk": {
+        "title": "Words Before the Archon",
+        "subtitle": "Sunken Spire — Sanctum",
+        "theme": "theme-tempestari",
+        "icon": "💠",
+        "text": (
+            "Vaelis: \"Every relic you carry remembers the hand that wielded it. Show me your resolve.\"\n\n"
+            "Aether arcs across the chamber floor as the Archon takes stance."
+        ),
+        "choices": [
+            {"label": "Fight Vaelis, Spire Archon", "start_combat": "spire_archon"},
             {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
         ],
     },
@@ -371,7 +446,8 @@ SCENES = {
         "icon": "✨",
         "on_enter": {"max_hp": 5, "strength": 1, "heal_full": True},
         "text": (
-            "The crystal archive hums in harmony. You claim aether-attuned plating (+5 Max HP, +1 STR) and recover full HP."
+            "Vaelis bows as the crystal pillar settles into a steady glow.\n\n"
+            "Vaelis: \"The archive's ward is yours, {name}.\" You claim aether-attuned plating (+5 Max HP, +1 STR) and recover full HP."
         ),
         "choices": [
             {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
@@ -385,8 +461,23 @@ SCENES = {
         "theme": "theme-tempestari",
         "icon": "⛵",
         "text": (
-            "You board a weathered galleon anchored between the river forks. The captain points toward dark fins circling the western rapids.\n\n"
-            "\"A River Serpent has blocked our supply route to the whirlpool. Clear the channel and the galleon's armory is yours.\""
+            "You board a weathered galleon anchored between the river forks. Captain Corvus grips the helm as dark fins circle the western rapids.\n\n"
+            "Captain Corvus: \"A River Serpent has blocked our supply route to the whirlpool. Clear the channel and the galleon's armory is yours.\""
+        ),
+        "choices": [
+            {"label": "Ask Corvus About the Crew", "next_scene": "waterways_corvus_talk"},
+            {"label": "Hunt the River Serpent", "start_combat": "river_drake"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "waterways_corvus_talk": {
+        "title": "Deck of the Crimson Galleon",
+        "subtitle": "Central Waterways — Crew Briefing",
+        "theme": "theme-tempestari",
+        "icon": "⚓",
+        "text": (
+            "Captain Corvus: \"We've sailed these channels for ten winters. The serpent came up right after the whirlpool started pulling driftwood under.\"\n\n"
+            "The lookout shouts from the rigging as the serpent breaks surface."
         ),
         "choices": [
             {"label": "Hunt the River Serpent", "start_combat": "river_drake"},
@@ -399,8 +490,8 @@ SCENES = {
         "theme": "theme-tempestari",
         "icon": "🌀",
         "text": (
-            "With the rapids clear, the galleon sails into the roaring whirlpool at the heart of the basin.\n"
-            "Something colossal rises from the abyssal current!"
+            "With the rapids clear, the galleon sails into the roaring whirlpool at the heart of the basin.\n\n"
+            "Captain Corvus: \"Hold fast! Something colossal is rising from the abyssal current!\""
         ),
         "choices": [
             {"label": "Face the Maelstrom Leviathan", "start_combat": "abyss_leviathan"},
@@ -414,7 +505,8 @@ SCENES = {
         "icon": "🔱",
         "on_enter": {"defence": 1, "heal_full": True},
         "text": (
-            "The Maelstrom Leviathan sinks into the deep. From the galleon's hold, you claim sea-forged plating (+1 DEF) and recover full HP."
+            "The Maelstrom Leviathan sinks into the deep and the waters calm.\n\n"
+            "Captain Corvus: \"You saved the river trade today.\" You claim sea-forged plating (+1 DEF) and recover full HP."
         ),
         "choices": [
             {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
@@ -428,10 +520,26 @@ SCENES = {
         "theme": "theme-danger",
         "icon": "🌋",
         "text": (
-            "Cinders fall like snow across obsidian cliffs. Near the base of the caldera, an Ash Stalker ambushes a stranded smith."
+            "Cinders fall like snow across obsidian cliffs. Near the base of the caldera, an Ash Stalker corners a stranded smith.\n\n"
+            "Smith Gareth: \"Watch the heat—my hammer's stuck in the slag and this thing's been circling for an hour!\""
         ),
         "choices": [
+            {"label": "Check on Smith Gareth", "next_scene": "peaks_gareth_talk"},
             {"label": "Defend the Smith (Fight Ash Stalker)", "start_combat": "ash_stalker"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "peaks_gareth_talk": {
+        "title": "Ash-Choked Foothills",
+        "subtitle": "Dragon Fire Peaks — Word from the Smith",
+        "theme": "theme-danger",
+        "icon": "⚒️",
+        "text": (
+            "Smith Gareth: \"Ignis woke up when the vents shifted this week. Keep your guard up—claws like these leave deep scars.\"\n\n"
+            "The Ash Stalker hisses and lunges out of the smoke."
+        ),
+        "choices": [
+            {"label": "Fight Ash Stalker", "start_combat": "ash_stalker"},
             {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
         ],
     },
@@ -441,7 +549,8 @@ SCENES = {
         "theme": "theme-danger",
         "icon": "⚒️",
         "text": (
-            "Grateful for saving his life, the smith tempers your blade in dragonfire (+1 STR) and warns you that Ignis, the Cinder Wyrm, roosts above the crater."
+            "Grateful for saving his life, Gareth tempers your blade in dragonfire (+1 STR).\n\n"
+            "Smith Gareth: \"Ignis, the Cinder Wyrm, roosts right above the crater. Don't let it catch you off guard.\""
         ),
         "on_enter": {"strength": 1},
         "choices": [
@@ -470,7 +579,23 @@ SCENES = {
         "theme": "theme-forest",
         "icon": "🌲",
         "text": (
-            "Emerald mist coils between colossal roots. A corrupted Briar Fang lunges from the undergrowth to guard the inner glade."
+            "Emerald mist coils between colossal roots. A grove-keeper's warning charm hangs torn from a mossy branch.\n\n"
+            "A corrupted Briar Fang uncoils from the undergrowth, blocking the path to the Great Tree."
+        ),
+        "choices": [
+            {"label": "Listen to the Whispering Canopy", "next_scene": "grove_lore_talk"},
+            {"label": "Fight the Briar Fang", "start_combat": "briar_fiend"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "grove_lore_talk": {
+        "title": "Beneath the Ancient Boughs",
+        "subtitle": "Serpent's Grove — Spirit Echo",
+        "theme": "theme-forest",
+        "icon": "🍃",
+        "text": (
+            "Leaves rustle without wind as a faint voice echoes through the roots: \"The Elder tests every visitor before granting passage to the heartwood.\"\n\n"
+            "The Briar Fang bares its fangs ahead."
         ),
         "choices": [
             {"label": "Fight the Briar Fang", "start_combat": "briar_fiend"},
@@ -483,7 +608,8 @@ SCENES = {
         "theme": "theme-forest",
         "icon": "🌀",
         "text": (
-            "At the base of the Great Tree, a swirling spirit vortex pulses with ancient energy. Elder Thornbound steps forward to test your worth."
+            "At the base of the Great Tree, a swirling spirit vortex pulses with ancient energy. Elder Thornbound steps forward.\n\n"
+            "Elder Thornbound: \"Few walk these roots with steady intent. Show me your strength, {name}.\""
         ),
         "choices": [
             {"label": "Challenge Elder Thornbound", "start_combat": "grove_warden"},
@@ -497,7 +623,7 @@ SCENES = {
         "icon": "🌿",
         "on_enter": {"max_hp": 6, "heal_full": True},
         "text": (
-            "The Great Tree accepts you as a guardian of the Grove, granting +6 Max HP and restoring your health completely."
+            "Elder Thornbound dips his boughs in respect. The Great Tree grants you +6 Max HP and restores your health completely."
         ),
         "choices": [
             {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
@@ -511,7 +637,23 @@ SCENES = {
         "theme": "theme-castle",
         "icon": "🌑",
         "text": (
-            "Lightning illuminates the jagged towers of Shadow Fell. Along the bridge, a Fell Stalker swoops down from the dark."
+            "Lightning illuminates the jagged towers of Shadow Fell. A scout's battered journal lies near the shattered bridge.\n\n"
+            "Journal Entry: \"Malakor commands the throne room—never turn your back in the dark.\" A Fell Stalker swoops down from above."
+        ),
+        "choices": [
+            {"label": "Read the Rest of the Journal", "next_scene": "shadow_lore_talk"},
+            {"label": "Battle the Fell Stalker", "start_combat": "dusk_wraith"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "shadow_lore_talk": {
+        "title": "The Shattered Bridge",
+        "subtitle": "Shadow Fell — Scout's Notes",
+        "theme": "theme-castle",
+        "icon": "🕯️",
+        "text": (
+            "The final line reads: \"His eclipse blade strikes hardest when you hesitate.\"\n\n"
+            "The Fell Stalker lands silently on the stone ahead."
         ),
         "choices": [
             {"label": "Battle the Fell Stalker", "start_combat": "dusk_wraith"},
@@ -524,7 +666,8 @@ SCENES = {
         "theme": "theme-castle",
         "icon": "👑",
         "text": (
-            "Inside the citadel's obsidian hall, Malakor, the Dread Sovereign, draws a greatsword wreathed in violet flame."
+            "Inside the citadel's obsidian hall, Malakor, the Dread Sovereign, rises from his throne.\n\n"
+            "Malakor: \"Another wanderer chasing light through the ash. Let us see how long yours lasts.\""
         ),
         "choices": [
             {"label": "Duel Malakor, Dread Sovereign", "start_combat": "shadow_knight"},
@@ -538,7 +681,8 @@ SCENES = {
         "icon": "⚔️",
         "on_enter": {"skill2_name": "Eclipse Cleave", "skdam2": 4, "heal_full": True},
         "text": (
-            "Malakor kneels in defeat. You claim his dark relic, upgrading your charged skill to 'Eclipse Cleave' (4x damage)!"
+            "Malakor drops to one knee as the violet flames fade.\n\n"
+            "Malakor: \"Take the blade then—and bear its weight.\" Your charged skill upgrades to 'Eclipse Cleave' (4x damage)!"
         ),
         "choices": [
             {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
@@ -552,7 +696,22 @@ SCENES = {
         "theme": "theme-mountain",
         "icon": "🪦",
         "text": (
-            "Outside the walled stronghold of Mercy, restless spirits drift among crumbling headstones. A Barrow Wraith blocks the gatehouse."
+            "Outside the walled stronghold of Mercy, restless spirits drift among crumbling headstones. A Barrow Wraith bars the gatehouse."
+        ),
+        "choices": [
+            {"label": "Listen to the Spirits by the Gate", "next_scene": "mercy_spirits_talk"},
+            {"label": "Banish the Barrow Wraith", "start_combat": "grave_wraith"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "mercy_spirits_talk": {
+        "title": "Voices of the Old Gate",
+        "subtitle": "Mercy — Outskirts",
+        "theme": "theme-mountain",
+        "icon": "👻",
+        "text": (
+            "A hollow murmur drifts from the stones: \"The Arbiter beneath the crypts judges every step into the dark.\"\n\n"
+            "The Barrow Wraith rises to block the road."
         ),
         "choices": [
             {"label": "Banish the Barrow Wraith", "start_combat": "grave_wraith"},
@@ -565,7 +724,23 @@ SCENES = {
         "theme": "theme-town",
         "icon": "🏰",
         "text": (
-            "The Watch Commander of Mercy thanks you for clearing the road, but begs you to descend into the crypts where the Bone Arbiter has awakened."
+            "Watch Commander Vance meets you inside the courtyard, gripping his spear.\n\n"
+            "Commander Vance: \"Thanks for clearing the gate, {name}, but the Bone Arbiter has stirred below the catacombs. I need someone who can put it down for good.\""
+        ),
+        "choices": [
+            {"label": "Ask Vance About the Catacombs", "next_scene": "mercy_vance_talk"},
+            {"label": "Descend & Fight Bone Arbiter", "start_combat": "crypt_warden"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "mercy_vance_talk": {
+        "title": "Courtyard of Mercy",
+        "subtitle": "Mercy — Commander's Briefing",
+        "theme": "theme-town",
+        "icon": "🛡️",
+        "text": (
+            "Commander Vance: \"Our patrols sealed the upper stairs, but the crypt doors won't hold much longer. Watch your health down there.\"\n\n"
+            "The stone steps lead straight into the dark."
         ),
         "choices": [
             {"label": "Descend & Fight Bone Arbiter", "start_combat": "crypt_warden"},
@@ -579,7 +754,8 @@ SCENES = {
         "icon": "🛡️",
         "on_enter": {"defence": 1, "strength": 1, "heal_full": True},
         "text": (
-            "Peace returns to Mercy. The citadel gifts you royal ward-armor (+1 DEF, +1 STR) and full restoration."
+            "The Bone Arbiter shatters and quiet settles back over Mercy.\n\n"
+            "Commander Vance: \"Mercy owes you a debt, {name}.\" You receive royal ward-armor (+1 DEF, +1 STR) and full restoration."
         ),
         "choices": [
             {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
@@ -593,8 +769,7 @@ SCENES = {
         "theme": "theme-town",
         "icon": "🤝",
         "text": (
-            "Hire companions to fight alongside you across Crimson Aether.\n"
-            "Companions stack—hiring multiple copies of the same ally compounds their effects!"
+            "Guildmaster Lyra: \"Want extra blades, wards, or healing in your corner? Hire as many companions as your purse allows—their effects stack.\""
         ),
         "is_party_shop": True,
         "choices": [
@@ -606,7 +781,10 @@ SCENES = {
         "subtitle": "Defeat",
         "theme": "theme-danger",
         "icon": "💀",
-        "text": "Your strength gave out in the wilds of Crimson Aether.",
+        "text": (
+            "Rowan's lantern flickers beside you in the fading light.\n\n"
+            "Rowan: \"Even the best fall once or twice out here. Ready to start a fresh chronicle?\""
+        ),
         "choices": [
             {"label": "Start New Chronicle", "reset": True},
         ],
