@@ -760,4 +760,332 @@ SCENES = {
             "Ignis spreads molten wings and roars, shaking loose a shower of sparks."
         ),
         "choices": [
-            {"
+            {"label": "Fight Ignis, Cinder Wyrm", "start_combat": "magma_wyrm"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "peaks_victory": {
+        "title": "Heart of Dragon Fire",
+        "subtitle": "Dragon Fire Peaks Complete",
+        "theme": "theme-danger",
+        "icon": "🔥",
+        "on_enter": {"skill1_name": "Ember Slash", "skdam1": 2, "heal_full": True},
+        "text": (
+            "As Ignis falls, the corrupted shard shatters and the caldera's flame turns clean gold.\n\n"
+            "Smith Gareth watches in awe as your weapon absorbs the hearth-fire—your basic attack evolves into 'Ember Slash' (2x damage)!"
+        ),
+        "choices": [
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+
+    # ================= SERPENT'S GROVE STORYLINE =================
+    "serpents_grove": {
+        "title": "Serpent's Grove",
+        "subtitle": "Ancient Canopy — Act I: Tangled Boughs",
+        "theme": "theme-forest",
+        "icon": "🌲",
+        "text": (
+            "Emerald mist coils between colossal roots older than any kingdom. A grove-keeper's warning charm hangs torn from a mossy branch.\n\n"
+            "A corrupted Briar Fang uncoils from the undergrowth, blocking the lantern path toward the Great Tree."
+        ),
+        "choices": [
+            {"label": "Listen to the Whispering Canopy", "next_scene": "grove_lore_talk"},
+            {"label": "Fight the Briar Fang", "start_combat": "briar_fiend"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "grove_lore_talk": {
+        "title": "Beneath the Ancient Boughs",
+        "subtitle": "Serpent's Grove — Spirit Echo",
+        "theme": "theme-forest",
+        "icon": "🍃",
+        "text": (
+            'Leaves rustle without wind as a chorus of forest spirits murmurs through the bark: "The Elder\'s roots drank crimson rain from the north... he cannot tell friend from blight."\n\n'
+            "The Briar Fang lunges from the ferns."
+        ),
+        "choices": [
+            {"label": "Fight the Briar Fang", "start_combat": "briar_fiend"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "grove_hermit_camp": {
+        "title": "The Moss-Cloaked Hermit",
+        "subtitle": "Serpent's Grove — Act II: Keeper of Roots",
+        "theme": "theme-forest",
+        "icon": "🌿",
+        "text": (
+            "Beyond the briar thicket sits Sylas, an elderly herbalist tending glowing silver saplings.\n\n"
+            'Sylas: "Bless the wind, someone made it through! Elder Thornbound is tearing up the heartwood shrine in a fever. Cut away the corrupted bark and he\'ll come back to himself."'
+        ),
+        "choices": [
+            {"label": "Proceed to the Rune Vortex", "next_scene": "grove_shrine"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "grove_shrine": {
+        "title": "The Rune Vortex",
+        "subtitle": "Serpent's Grove — Act III: Heartwood Trial",
+        "theme": "theme-forest",
+        "icon": "🌀",
+        "text": (
+            "At the base of the Great Tree, a swirling spirit vortex pulses with ancient green and crimson light. Elder Thornbound steps forward, massive branches creaking.\n\n"
+            'Elder Thornbound: "Steel and ash... all visitors bring ruin. Prove your heart beats in rhythm with the grove, {name}!"'
+        ),
+        "choices": [
+            {"label": "Challenge Elder Thornbound", "start_combat": "grove_warden"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "grove_victory": {
+        "title": "Blessing of the Great Tree",
+        "subtitle": "Serpent's Grove Complete",
+        "theme": "theme-forest",
+        "icon": "🌿",
+        "on_enter": {"max_hp": 6, "heal_full": True},
+        "text": (
+            "The crimson thorns wither away and Elder Thornbound dips his boughs in gratitude.\n\n"
+            'Elder Thornbound: "My mind is clear once more, traveler." The Great Tree grants you +6 Max HP and restores your health completely.'
+        ),
+        "choices": [
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+
+    # ================= SHADOW FELL STORYLINE =================
+    "shadow_fell": {
+        "title": "Shadow Fell",
+        "subtitle": "Obsidian Bastion — Act I: The Shattered Bridge",
+        "theme": "theme-castle",
+        "icon": "🌑",
+        "text": (
+            "Violet lightning illuminates the jagged towers of Shadow Fell. A scout's battered journal lies wedged beneath a fallen gargoyle.\n\n"
+            'Journal Entry: "Malakor sealed the inner keep after the rift opened—he thinks he\'s still defending the border." A Fell Stalker swoops down from the battlements.'
+        ),
+        "choices": [
+            {"label": "Read the Rest of the Journal", "next_scene": "shadow_lore_talk"},
+            {"label": "Battle the Fell Stalker", "start_combat": "dusk_wraith"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "shadow_lore_talk": {
+        "title": "Notes in the Ash",
+        "subtitle": "Shadow Fell — Scout's Last Entry",
+        "theme": "theme-castle",
+        "icon": "🕯️",
+        "text": (
+            'The final page is stained with soot: "If anyone reaches the Throne of Eclipse, tell Malakor the war ended years ago. Only an honorable duel will break the curse on his blade."\n\n'
+            "The Fell Stalker lands silently on the parapet ahead."
+        ),
+        "choices": [
+            {"label": "Battle the Fell Stalker", "start_combat": "dusk_wraith"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "shadow_prisoner_cell": {
+        "title": "The Obsidian Armory",
+        "subtitle": "Shadow Fell — Act II: Banners of the Watch",
+        "theme": "theme-castle",
+        "icon": "🏴",
+        "text": (
+            "Inside the outer gatehouse, faded blue-and-gold banners of the Southern Watch hang tattered beside blackened shields. A dying brazier casts long shadows toward the throne room doors.\n\n"
+            "Through the iron doors, heavy armored footsteps echo slowly across stone."
+        ),
+        "choices": [
+            {"label": "Enter the Throne of Eclipse", "next_scene": "shadow_sanctum"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "shadow_sanctum": {
+        "title": "Throne of Eclipse",
+        "subtitle": "Shadow Fell — Act III: The Fallen Commander",
+        "theme": "theme-castle",
+        "icon": "👑",
+        "text": (
+            "Inside the obsidian hall, Malakor, the Dread Sovereign, rises from his throne, gripping a greatsword wreathed in violet flame.\n\n"
+            'Malakor: "Another intruder sent to breach my wall? While I breathe, nothing crosses Shadow Fell!"'
+        ),
+        "choices": [
+            {"label": "Speak to Him as a Commander of the Watch", "next_scene": "shadow_malakor_talk"},
+            {"label": "Duel Malakor, Dread Sovereign", "start_combat": "shadow_knight"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "shadow_malakor_talk": {
+        "title": "Oath of the Southern Watch",
+        "subtitle": "Shadow Fell — Throne Room",
+        "theme": "theme-castle",
+        "icon": "⚔️",
+        "text": (
+            "Malakor freezes, staring at the old Watch salute.\n\n"
+            'Malakor: "The Watch... Cinderbrook still stands? Then release me from this shadow, warrior. Give me a clean death on steel!"'
+        ),
+        "choices": [
+            {"label": "Grant Malakor an Honorable Duel", "start_combat": "shadow_knight"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "shadow_victory": {
+        "title": "Sovereign of Shadow Fell",
+        "subtitle": "Shadow Fell Complete",
+        "theme": "theme-castle",
+        "icon": "⚔️",
+        "on_enter": {"skill2_name": "Eclipse Cleave", "skdam2": 4, "heal_full": True},
+        "text": (
+            "Malakor drops to one knee as the violet flames dissolve into silver mist.\n\n"
+            'Malakor: "Protect the realm I could not, {name}." Your charged skill upgrades to \'Eclipse Cleave\' (4x damage)!'
+        ),
+        "choices": [
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+
+    # ================= MERCY STORYLINE =================
+    "mercy_outskirts": {
+        "title": "The Whispering Tombs",
+        "subtitle": "Mercy — Act I: Barrow Fog",
+        "theme": "theme-mountain",
+        "icon": "🪦",
+        "text": (
+            "Outside the walled stronghold of Mercy, pale spirits drift among crumbling headstones. Lanterns on the gatehouse flicker wildly as a Barrow Wraith bars the road."
+        ),
+        "choices": [
+            {"label": "Listen to the Spirits by the Gate", "next_scene": "mercy_spirits_talk"},
+            {"label": "Banish the Barrow Wraith", "start_combat": "grave_wraith"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "mercy_spirits_talk": {
+        "title": "Voices of the Old Gate",
+        "subtitle": "Mercy — Outskirts",
+        "theme": "theme-mountain",
+        "icon": "👻",
+        "text": (
+            'A hollow murmur drifts from the memorial stones: "We guarded Mercy in life, yet the Bone Arbiter wakes us against our will..."\n\n'
+            "The Barrow Wraith surges forward out of the mist."
+        ),
+        "choices": [
+            {"label": "Banish the Barrow Wraith", "start_combat": "grave_wraith"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "mercy_citadel": {
+        "title": "Courtyard of Mercy",
+        "subtitle": "Mercy — Act II: Siege From Below",
+        "theme": "theme-town",
+        "icon": "🏰",
+        "text": (
+            "Watch Commander Vance meets you inside the courtyard, bloodied spear in hand, surrounded by exhausted militia.\n\n"
+            'Commander Vance: "Bless you for breaking the blockade, {name}. The Bone Arbiter has risen in the royal catacombs beneath us—if the crypt seal breaks, the whole town falls."'
+        ),
+        "choices": [
+            {"label": "Ask Vance About the Royal Catacombs", "next_scene": "mercy_vance_talk"},
+            {"label": "Descend & Fight Bone Arbiter", "start_combat": "crypt_warden"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "mercy_vance_talk": {
+        "title": "Steps to the Undercroft",
+        "subtitle": "Mercy — Commander's Briefing",
+        "theme": "theme-town",
+        "icon": "🛡️",
+        "text": (
+            'Commander Vance: "The Arbiter was Mercy\'s first judge centuries ago. Crimson Aether seeped into the crypt and twisted his oath into wrath. Strike fast and don\'t let him wear you down."'
+        ),
+        "choices": [
+            {"label": "Descend & Fight Bone Arbiter", "start_combat": "crypt_warden"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+    "mercy_victory": {
+        "title": "Savior of Mercy",
+        "subtitle": "Mercy Story Complete",
+        "theme": "theme-town",
+        "icon": "🛡️",
+        "on_enter": {"defence": 1, "strength": 1, "heal_full": True},
+        "text": (
+            "The Bone Arbiter shatters into harmless dust, and the restless spirits in the yard bow before fading into peace.\n\n"
+            'Commander Vance: "Mercy stands because of you, {name}." You receive royal ward-armor (+1 DEF, +1 STR) and full restoration.'
+        ),
+        "choices": [
+            {"label": "Return to World Map", "next_scene": "world_map_hub", "travel": True},
+        ],
+    },
+
+    # ================= FINALE STORYLINE =================
+    "finale_threshold": {
+        "title": "The Crimson Convergence",
+        "subtitle": "Finale — Chapter I: Where Six Currents Meet",
+        "theme": "theme-void",
+        "icon": "🩸",
+        "text": (
+            "Beneath the center of the valley, six ley-lines of light converge upon a suspended rift of crimson crystal. Rowan stands at the brink, his blue lantern shining brighter than ever.\n\n"
+            'Rowan: "You\'ve walked the borders and heard the realm\'s truth, {name}. Seraphina waits inside the rift—she believes only remaking the world in Crimson Aether can save it."'
+        ),
+        "choices": [
+            {"label": "Step Into the Rift With Rowan", "next_scene": "finale_confrontation"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub"},
+        ],
+    },
+    "finale_confrontation": {
+        "title": "Heart of the Fracture",
+        "subtitle": "Finale — Chapter II: The Vessel's Choice",
+        "theme": "theme-danger",
+        "icon": "👑",
+        "text": (
+            "Suspended amidst orbiting shards of crimson glass, Seraphina turns toward you and Rowan.\n\n"
+            'Seraphina: "Look at what the old seals wrought, brother—decay and fear! With the Fracture unbound, no mortal will ever wither again!"\n\n'
+            'Rowan: "Look around you, Seraphina—it\'s burning everything we swore to protect!"'
+        ),
+        "choices": [
+            {"label": "Stand With Rowan & Seal the Fracture", "start_combat": "crimson_avatar"},
+            {"label": "Return to World Map", "next_scene": "world_map_hub"},
+        ],
+    },
+    "finale_epilogue": {
+        "title": "Dawn Over Crimson Aether",
+        "subtitle": "Epilogue — A Realm Renewed",
+        "theme": "theme-tempestari",
+        "icon": "🌅",
+        "on_enter": {"heal_full": True},
+        "text": (
+            "As the crimson crystal shatters, a wave of warm dawn light sweeps across Dragon Fire Peaks, Serpent's Grove, the Waterways, Shadow Fell, Mercy, and the Sunken Spire.\n\n"
+            "Rowan kneels beside his exhausted sister as the red sky clears to blue.\n"
+            'Rowan: "It\'s over, {name}. The seals hold—and Cinderbrook will sing of the traveler who listened before striking."'
+        ),
+        "choices": [
+            {"label": "Continue Exploring the Realm", "next_scene": "world_map_hub"},
+            {"label": "Begin a New Chronicle", "reset": True},
+        ],
+    },
+
+    # ================= GUILD & GAME OVER =================
+    "ally_guild": {
+        "title": "Crimson Aether Guild",
+        "subtitle": "Recruit & Stack Companions",
+        "theme": "theme-town",
+        "icon": "🤝",
+        "text": (
+            "Guildmaster Lyra leans over a war-table covered in scouting reports.\n\n"
+            'Guildmaster Lyra: "No sense facing the border guardians alone, {name}. Hire as many companions as your purse allows—their skills stack together in battle."'
+        ),
+        "is_party_shop": True,
+        "choices": [
+            {"label": "🏘️ Return to Cinderbrook Town", "next_scene": "cinderbrook_town"},
+            {"label": "🗺️ Back to World Map", "next_scene": "world_map_hub"},
+        ],
+    },
+    "game_over": {
+        "title": "Fallen in Crimson Aether",
+        "subtitle": "Defeat",
+        "theme": "theme-danger",
+        "icon": "💀",
+        "text": (
+            "Rowan's blue lantern flickers beside you in the gathering ash.\n\n"
+            'Rowan: "Even the sharpest blade dulls if pressed too soon, {name}. Catch your breath—and begin anew when you\'re ready."'
+        ),
+        "choices": [
+            {"label": "Start New Chronicle", "reset": True},
+        ],
+    },
+}
