@@ -1,4 +1,8 @@
-const SAVE_KEY = "crimson_aether_save_v2";
+const SAVES_STORE_KEY = "crimson_aether_save_slots_v1";
+const LEGACY_SAVE_KEY = "crimson_aether_save_v2";
+const INSTANCE_STORAGE_KEY = "crimson_aether_instance_id_v1";
+const SAVE_SLOT_COUNT = 3;
+
 const CLASS_FALLBACK_ICONS = {
   vanguard: "🛡️",
   arcanist: "🔮",
@@ -7,6 +11,72 @@ const CLASS_FALLBACK_ICONS = {
 
 let lastLoggedTurnSignature = "";
 let isTraveling = false;
+let slotPanelMode = null; // "save" | "load" | null
+
+function getInstanceId() {
+  let id = sessionStorage.getItem(INSTANCE_STORAGE_KEY) || localStorage.getItem(INSTANCE_STORAGE_KEY);
+  if (!id) {
+    id = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "_" + Math.random().toString(36).slice(2, 10));
+  }
+  sessionStorage.setItem(INSTANCE_STORAGE_KEY, id);
+  localStorage.setItem(INSTANCE_STORAGE_KEY, id);
+  return id;
+}
+
+function storeInstanceId(id) {
+  if (!id) return;
+  sessionStorage.setItem(INSTANCE_STORAGE_KEY, id);
+  localStorage.setItem(INSTANCE_STORAGE_KEY, id);
+}
+
+async function apiFetch(url, options = {}) {
+  const headers = {
+    ...(options.headers || {}),
+    "X-Instance-Id": getInstanceId(),
+  };
+  const res = await fetch(url, { ...options, headers });
+  const headerId = res.headers.get("X-Instance-Id");
+  if (headerId) {
+    storeInstanceId(headerId);
+  }
+  return res;
+}
+
+function loadAllSlots() {
+  let slots = {};
+  try {
+    const raw = localStorage.getItem(SAVES_STORE_KEY);
+    if (raw) {
+      slots = JSON.parse(raw) || {};
+    }
+  } catch (_) {
+    slots = {};
+  }
+
+  // Migrate legacy single save into Slot 1 if present and Slot 1 is empty
+  if (!slots["1"]) {
+    try {
+      const legacyRaw = localStorage.getItem(LEGACY_SAVE_KEY);
+      if (legacyRaw) {
+        const legacyData = JSON.parse(legacyRaw);
+        if (legacyData && legacyData.player && legacyData.scene_id) {
+          slots["1"] = {
+            slot: 1,
+            saved_at: new Date().toLocaleString(),
+            data: legacyData,
+          };
+          localStorage.setItem(SAVES_STORE_KEY, JSON.stringify(slots));
+        }
+      }
+    } catch (_) {}
+  }
+
+  return slots;
+}
+
+function writeAllSlots(slots) {
+  localStorage.setItem(SAVES_STORE_KEY, JSON.stringify(slots));
+}
 
 function showToast(msg) {
   const el = document.getElementById("status-toast");
@@ -15,7 +85,7 @@ function showToast(msg) {
   clearTimeout(el._timer);
   el._timer = setTimeout(() => {
     el.textContent = "";
-  }, 2200);
+  }, 2400);
 }
 
 function playTravelTransition(destinationLabel, callback) {
@@ -74,7 +144,7 @@ function animateCombatLogs(combatLog) {
     } else if (line.includes(" hit ") && line.includes(" for ")) {
       const m = line.match(/for (\d+) damage/);
       triggerPopup("enemy-popup", "enemy-card", `-${m ? m[1] : "?"}`, "popup-dmg", "hit-shake");
-    } else if (line.includes("Aether Bolt for ")) {
+    } else if (line.includes("Aether Bolt")) {
       const m = line.match(/for (\d+) bonus damage/);
       triggerPopup("enemy-popup", "enemy-card", `+${m ? m[1] : "2"} AETHER`, "popup-crit", "hit-shake");
     }
@@ -120,7 +190,7 @@ function syncCharacterSprite(imgId, fallbackId, player) {
 }
 
 async function sendAction(payload) {
-  const res = await fetch("/api/action", {
+  const res = await apiFetch("/api/action", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -133,8 +203,64 @@ async function selectClass(classKey) {
   await sendAction({ type: "set_class", class_key: classKey, heal_full: true });
 }
 
-async function saveGame() {
-  const res = await fetch("/api/state");
+function closeSlotsPanel() {
+  slotPanelMode = null;
+  const panel = document.getElementById("save-slots-panel");
+  if (panel) panel.classList.add("hidden");
+}
+
+function renderSlotsPanel() {
+  const panel = document.getElementById("save-slots-panel");
+  const titleEl = document.getElementById("save-slots-title");
+  const gridEl = document.getElementById("save-slots-grid");
+  if (!panel || !titleEl || !gridEl || !slotPanelMode) return;
+
+  const slots = loadAllSlots();
+  titleEl.textContent = slotPanelMode === "save" ? "Choose a Save Slot" : "Choose a Slot to Load";
+  gridEl.innerHTML = "";
+
+  for (let i = 1; i <= SAVE_SLOT_COUNT; i += 1) {
+    const key = String(i);
+    const entry = slots[key];
+    const card = document.createElement("div");
+    card.className = "save-slot-card";
+
+    if (entry && entry.data && entry.data.player) {
+      const p = entry.data.player;
+      card.innerHTML = `
+        <div class="slot-title">Slot ${i}: ${p.name || "Traveler"}</div>
+        <div class="slot-meta">Lv.${p.level || 1} ${p.class_name || ""} • ${p.gold ?? 0}g</div>
+        <div class="slot-time">${entry.saved_at || ""}</div>
+      `;
+    } else {
+      card.innerHTML = `
+        <div class="slot-title">Slot ${i}: Empty</div>
+        <div class="slot-meta">No saved run</div>
+      `;
+    }
+
+    const actionBtn = document.createElement("button");
+    actionBtn.type = "button";
+    actionBtn.className = "btn-choice";
+
+    if (slotPanelMode === "save") {
+      actionBtn.textContent = entry ? `Overwrite Slot ${i}` : `Save to Slot ${i}`;
+      actionBtn.onclick = () => saveToSlot(i);
+    } else {
+      actionBtn.textContent = `Load Slot ${i}`;
+      actionBtn.disabled = !(entry && entry.data);
+      actionBtn.onclick = () => loadFromSlot(i);
+    }
+
+    card.appendChild(actionBtn);
+    gridEl.appendChild(card);
+  }
+
+  panel.classList.remove("hidden");
+}
+
+async function saveToSlot(slotNumber) {
+  const res = await apiFetch("/api/state");
   const state = await res.json();
   const payload = {
     player: state.player,
@@ -143,34 +269,54 @@ async function saveGame() {
     combat: state.combat,
     combat_log: state.combat_log,
   };
-  localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
-  showToast("Run saved!");
+
+  const slots = loadAllSlots();
+  slots[String(slotNumber)] = {
+    slot: slotNumber,
+    saved_at: new Date().toLocaleString(),
+    data: payload,
+  };
+  writeAllSlots(slots);
+  showToast(`Saved to Slot ${slotNumber}!`);
+  renderSlotsPanel();
 }
 
-async function loadGame() {
-  const raw = localStorage.getItem(SAVE_KEY);
-  if (!raw) {
-    showToast("No save found.");
+async function loadFromSlot(slotNumber) {
+  const slots = loadAllSlots();
+  const entry = slots[String(slotNumber)];
+  if (!entry || !entry.data) {
+    showToast(`Slot ${slotNumber} is empty.`);
     return;
   }
-  const saved = JSON.parse(raw);
-  const res = await fetch("/api/load", {
+
+  const res = await apiFetch("/api/load", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(saved),
+    body: JSON.stringify(entry.data),
   });
+
   if (res.ok) {
     lastLoggedTurnSignature = "";
     const state = await res.json();
     renderState(state);
-    showToast("Save loaded!");
+    closeSlotsPanel();
+    showToast(`Loaded Slot ${slotNumber}!`);
   } else {
-    showToast("Save file invalid.");
+    showToast(`Slot ${slotNumber} save invalid.`);
   }
 }
 
+function openSlotsPanel(mode) {
+  if (slotPanelMode === mode) {
+    closeSlotsPanel();
+    return;
+  }
+  slotPanelMode = mode;
+  renderSlotsPanel();
+}
+
 async function initGame() {
-  const res = await fetch("/api/state");
+  const res = await apiFetch("/api/state");
   const state = await res.json();
   renderState(state);
 }
@@ -435,8 +581,9 @@ function renderState(state) {
   }
 }
 
-document.getElementById("btn-save").onclick = saveGame;
-document.getElementById("btn-load").onclick = loadGame;
+document.getElementById("btn-save").onclick = () => openSlotsPanel("save");
+document.getElementById("btn-load").onclick = () => openSlotsPanel("load");
+document.getElementById("btn-close-slots").onclick = closeSlotsPanel;
 document.getElementById("btn-reset").onclick = () => {
   lastLoggedTurnSignature = "";
   sendAction({ type: "reset" });
